@@ -1134,7 +1134,7 @@
     "unlimited_hint": "Laisser vide : illimité.",
     "description": "Description visible du détaillant",
     "description_hint": "Par exemple : « Offre de bienvenue ».",
-    "rules": "La remise s'applique aux marchandises de vos commandes uniquement. Le minimum de commande et la livraison offerte se calculent avant remise. Une commande refusée, annulée ou expirée libère l'utilisation.",
+    "rules": "La remise s'applique aux marchandises de vos commandes uniquement. Votre minimum de commande et la livraison offerte se calculent sur le montant après remise ; le minimum propre au code se calcule avant remise. Une commande refusée, annulée ou expirée libère l'utilisation.",
     "value_invalid": "Valeur invalide.",
     "label": "Code promo",
     "placeholder": "Ex. BIENVENUE10",

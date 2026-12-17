@@ -163,6 +163,11 @@ def compute_groups(cart, org, selection=None, default_address=None):
             address.city if address else "",
             rules=seller_rules,
         )
+        # Promo first: minimum and free delivery apply to goods after discount (options included).
+        promo = None
+        if sel.get("promo_code"):
+            promo = promos.evaluate(sel["promo_code"], seller_id=seller_id, buyer=org, subtotal=subtotal)
+        discount = promo.discount_millimes if promo and not promo.error else 0
         options = {}
         for m in (DELIVERY, PICKUP):
             t, e = resolve_delivery(
@@ -177,7 +182,8 @@ def compute_groups(cart, org, selection=None, default_address=None):
             options[m] = (
                 {
                     "available": True,
-                    "fee_millimes": group_totals(subtotal, t).fee_millimes,
+                    "fee_millimes": group_totals(subtotal, t, discount).fee_millimes,
+                    "base_fee_millimes": t.fee_millimes if m == DELIVERY else 0,
                     "min_order_millimes": t.min_order_millimes,
                     "lead_time_days": t.lead_time_days,
                     "free_threshold_millimes": t.free_threshold_millimes,
@@ -188,12 +194,8 @@ def compute_groups(cart, org, selection=None, default_address=None):
         errors = []
         if derr:
             errors.append(derr)
-        promo = None
-        if sel.get("promo_code"):
-            promo = promos.evaluate(sel["promo_code"], seller_id=seller_id, buyer=org, subtotal=subtotal)
-            if promo.error:
-                errors.append(promo.error)
-        discount = promo.discount_millimes if promo and not promo.error else 0
+        if promo and promo.error:
+            errors.append(promo.error)
         totals = group_totals(subtotal, terms, discount) if terms else None
         if totals and not totals.meets_minimum:
             errors.append("BELOW_SELLER_MINIMUM")

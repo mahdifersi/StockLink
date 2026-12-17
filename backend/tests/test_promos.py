@@ -123,14 +123,30 @@ def test_code_discounts_goods_only_and_is_frozen_on_the_order(scenario):
     assert stats["uses"] == 1 and stats["discount_total_millimes"] == 22500
 
 
-def test_minimum_and_free_delivery_use_goods_before_discount(scenario):
+def test_free_delivery_threshold_applies_after_discount(scenario):
     s = scenario
     make_code(s, "GROS", kind="AMOUNT", percent_bp=None, amount_millimes=30000)
     c = f.client_for(s["buyer_user"], s["buyer"])
-    put(c, s["offer_a"], 12)  # 270,000 ≥ 250,000 free-delivery threshold
-    q = quote(c, [group_a(s, "GROS")]).data
-    g = q["groups"][0]
-    assert (g["discount_millimes"], g["fee_millimes"], g["total_millimes"]) == (30000, 0, 240000)
+    put(c, s["offer_a"], 12)  # 270,000 of goods; free delivery from 250,000
+    no_code = quote(c, [group_a(s)]).data["groups"][0]
+    assert (no_code["fee_millimes"], no_code["total_millimes"]) == (0, 270000)
+    g = quote(c, [group_a(s, "GROS")]).data["groups"][0]
+    # 270,000 - 30,000 = 240,000 < 250,000: delivery is charged again.
+    assert (g["discount_millimes"], g["fee_millimes"], g["total_millimes"]) == (30000, 8000, 248000)
+    cart = c.get("/api/v1/cart").data["groups"][0]["options"]["DELIVERY"]
+    assert cart["base_fee_millimes"] == 8000 and cart["free_threshold_millimes"] == 250000
+
+
+def test_seller_minimum_applies_after_discount(scenario):
+    s = scenario
+    make_code(s, "MOINS50", kind="AMOUNT", percent_bp=None, amount_millimes=50000)
+    c = f.client_for(s["buyer_user"], s["buyer"])
+    put(c, s["offer_a"], 6)  # 144,000 of goods, wholesaler minimum 100,000
+    assert quote(c, [group_a(s)]).status_code == 201
+    r = quote(c, [group_a(s, "MOINS50")])  # 94,000 after discount
+    assert r.status_code == 409 and r.data["code"] == "CHECKOUT_BLOCKED"
+    grp = r.data["details"]["groups"][0]
+    assert "BELOW_SELLER_MINIMUM" in grp["errors"] and grp["missing_millimes"] == 6000
 
 
 @pytest.mark.parametrize(

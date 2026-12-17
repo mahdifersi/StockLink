@@ -108,7 +108,7 @@ function QuoteError({ error }: { error: unknown }) {
   return <div className="mb-2"><Alert tone="danger" title={t(`codes.${e.code}`, { defaultValue: e.message })}>{e.message}</Alert></div>;
 }
 
-interface GroupTotal { subtotal: number; discount: number; fee: number | null; total: number; missing: number; ok: boolean; error: string | null; lead: number | null; freeMissing: number | null }
+interface GroupTotal { subtotal: number; net: number; discount: number; fee: number | null; total: number; missing: number; ok: boolean; error: string | null; lead: number | null; freeMissing: number | null }
 
 /** Client mirror of server totals for the chosen method; the server re-checks everything in the quote. */
 function computeGroupTotals(groups: CartGroup[], choiceFor: (g: CartGroup) => Choice, promos: Record<string, PromoPreview | undefined>) {
@@ -122,17 +122,19 @@ function computeGroupTotals(groups: CartGroup[], choiceFor: (g: CartGroup) => Ch
       const promoError = c.promoCode ? (promo ? promo.error : "PROMO_CHECKING") : null;
       const discount = promo && !promo.error ? promo.discount_millimes : 0;
       if (!opt.available) {
-        out[g.seller.id] = { subtotal: g.subtotal_millimes, discount, fee: null, total: g.subtotal_millimes - discount, missing: 0, ok: false, error: opt.error ?? null, lead: null, freeMissing: null };
+        out[g.seller.id] = { subtotal: g.subtotal_millimes, net: g.subtotal_millimes - discount, discount, fee: null, total: g.subtotal_millimes - discount, missing: 0, ok: false, error: opt.error ?? null, lead: null, freeMissing: null };
         continue;
       }
+      // Same rule as the server: minimum and free delivery apply to goods after the promo discount.
+      const net = g.subtotal_millimes - discount;
       const min = opt.min_order_millimes ?? 0;
-      const missing = Math.max(0, min - g.subtotal_millimes);
-      const fee = opt.fee_millimes ?? 0;
+      const missing = Math.max(0, min - net);
       const free = opt.free_threshold_millimes ?? null;
+      const fee = c.method === "PICKUP" ? 0 : free !== null && net >= free ? 0 : (opt.base_fee_millimes ?? opt.fee_millimes ?? 0);
       out[g.seller.id] = {
-        subtotal: g.subtotal_millimes, discount, fee, total: g.subtotal_millimes - discount + fee, missing, lead: opt.lead_time_days ?? null,
+        subtotal: g.subtotal_millimes, net, discount, fee, total: net + fee, missing, lead: opt.lead_time_days ?? null,
         ok: missing === 0 && !lineProblems && !promoError, error: lineProblems ? "LINE_PROBLEMS" : missing ? "BELOW_SELLER_MINIMUM" : promoError,
-        freeMissing: c.method === "DELIVERY" && free !== null && g.subtotal_millimes < free ? free - g.subtotal_millimes : null,
+        freeMissing: c.method === "DELIVERY" && free !== null && net < free ? free - net : null,
       };
     }
     return out;
@@ -143,7 +145,7 @@ function GroupCard({ group: g, choice, totals, address, promo, onChange }: { gro
   const { t, i18n } = useTranslation();
   const setLine = useSetLine();
   const remove = useRemoveLine();
-  const pct = totals && totals.missing > 0 && g.options[choice.method].min_order_millimes ? Math.round((g.subtotal_millimes / (g.options[choice.method].min_order_millimes ?? 1)) * 100) : 100;
+  const pct = totals && totals.missing > 0 && g.options[choice.method].min_order_millimes ? Math.round((totals.net / (g.options[choice.method].min_order_millimes ?? 1)) * 100) : 100;
   return (
     <Card as="article" className="p-0">
       <details open>

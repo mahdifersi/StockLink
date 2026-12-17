@@ -46,7 +46,7 @@ export interface CartLine {
   line_total_millimes: number; seen_unit_price_millimes: number; price_changed: boolean; available_qty: number; max_orderable_qty: number | null;
   next_valid_qty: number; problems: string[];
 }
-export interface DeliveryOption { available: boolean; error?: string; fee_millimes?: number; min_order_millimes?: number; lead_time_days?: number; free_threshold_millimes?: number | null }
+export interface DeliveryOption { available: boolean; error?: string; fee_millimes?: number; base_fee_millimes?: number; min_order_millimes?: number; lead_time_days?: number; free_threshold_millimes?: number | null }
 export interface CartGroup {
   seller: { id: string; name: string; pickup_enabled: boolean; pickup_address: string };
   method: "DELIVERY" | "PICKUP"; address: Address | null; pickup_address: string; lines: CartLine[];

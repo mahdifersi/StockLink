@@ -125,20 +125,22 @@ def promo_discount(
 
 
 def group_totals(subtotal: int, delivery: DeliveryTerms, discount: int = 0) -> GroupTotals:
-    """Seller minimum and free-delivery threshold are evaluated on goods before discount (V1 rule)."""
+    """Seller minimum and free-delivery threshold apply to goods AFTER the promo discount
+    (what the retailer actually pays for goods). Delivery fees are never discounted."""
     discount = max(0, min(discount, subtotal))
-    missing = max(0, delivery.min_order_millimes - subtotal)
+    net = subtotal - discount
+    missing = max(0, delivery.min_order_millimes - net)
     if delivery.method == "PICKUP":
         fee = 0
         free_missing = None
     else:
         free = delivery.free_threshold_millimes
-        if free is not None and subtotal >= free:
+        if free is not None and net >= free:
             fee = 0
             free_missing = 0
         else:
             fee = delivery.fee_millimes
-            free_missing = (free - subtotal) if free is not None else None
+            free_missing = (free - net) if free is not None else None
     return GroupTotals(
         subtotal_millimes=subtotal,
         min_order_millimes=delivery.min_order_millimes,

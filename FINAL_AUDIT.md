@@ -17,8 +17,8 @@ Date : 2026-12-17. Méthode : relecture de [StockLink-Claude-Code.md](StockLink-
 
 | Contrôle | Commande | Résultat |
 |---|---|---|
-| Backend local (PostgreSQL 16, concurrence réelle) | `cd backend && .venv/Scripts/python -m pytest` | **139 réussis, 1 ignoré** (benchmark opt-in), 0 échec |
-| Backend dans Compose, base créée de zéro (migrations depuis zéro) | `docker compose run --rm backend pytest --create-db` | **139 réussis, 1 ignoré**, 0 échec |
+| Backend local (PostgreSQL 16, concurrence réelle) | `cd backend && .venv/Scripts/python -m pytest` | **140 réussis, 1 ignoré** (benchmark opt-in), 0 échec |
+| Backend dans Compose, base créée de zéro (migrations depuis zéro) | `docker compose run --rm backend pytest --create-db` | **140 réussis, 1 ignoré**, 0 échec |
 | Lint Python | `ruff check .` (local et conteneur) | 0 erreur |
 | Migrations manquantes | `manage.py makemigrations --check --dry-run` | aucune |
 | Schéma OpenAPI | `manage.py spectacular` | 0 avertissement, 0 erreur |
