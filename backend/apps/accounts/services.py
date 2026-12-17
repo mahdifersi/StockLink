@@ -129,7 +129,9 @@ OTP_SESSION_KEY = "otp_verified_user"
 
 def otp_required(user):
     # Read at call time (not the module-level CFG snapshot) so per-environment overrides always apply.
-    return bool(user.is_authenticated and user.is_platform_admin and settings.STOCKLINK.get("ADMIN_2FA_REQUIRED"))
+    return bool(
+        user.is_authenticated and user.is_platform_admin and settings.STOCKLINK.get("ADMIN_2FA_REQUIRED")
+    )
 
 
 def otp_verified(request):
@@ -205,3 +207,13 @@ def otp_reset(user, actor_label="cli"):
     user.totp_last_step = None
     user.save(update_fields=["totp_secret", "totp_confirmed_at", "totp_last_step"])
     audit(None, "admin.otp_reset", user, by=actor_label)
+
+
+@transaction.atomic
+def mark_tutorial(user, key, outcome, seen=True):
+    """Records that a guided tour was completed or skipped (idempotent), or re-enables it."""
+    user = User.objects.select_for_update().get(pk=user.pk)
+    current = [k for k in (user.tutorials_seen or []) if k != key]
+    user.tutorials_seen = sorted(current + [key]) if seen else sorted(current)
+    user.save(update_fields=["tutorials_seen"])
+    return user

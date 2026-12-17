@@ -260,3 +260,21 @@ def test_t26_two_invitations_for_last_seat():
         t.join()
     assert sorted(results) == ["MEMBER_QUOTA_EXCEEDED", "ok"]
     assert Membership.objects.filter(organization=s, status="ACTIVE").count() == 2
+
+
+def test_guided_tour_is_remembered_per_profile():
+    b, u, _ = f.buyer()
+    c = f.client_for(u, b)
+    assert c.get("/api/v1/me").data["user"]["tutorials_seen"] == []
+    r = c.post("/api/v1/me/tutorial", {"key": "RETAILER", "outcome": "skipped"}, format="json")
+    assert r.status_code == 200 and r.data["user"]["tutorials_seen"] == ["RETAILER"]
+    again = c.post("/api/v1/me/tutorial", {"key": "RETAILER", "outcome": "completed"}, format="json")
+    assert again.data["user"]["tutorials_seen"] == ["RETAILER"]  # idempotent
+    c.post("/api/v1/me/tutorial", {"key": "WHOLESALER", "outcome": "completed"}, format="json")
+    assert c.get("/api/v1/me").data["user"]["tutorials_seen"] == ["RETAILER", "WHOLESALER"]
+    reset = c.post("/api/v1/me/tutorial", {"key": "RETAILER", "outcome": "skipped", "seen": False}, format="json")
+    assert reset.data["user"]["tutorials_seen"] == ["WHOLESALER"]
+    assert c.post("/api/v1/me/tutorial", {"key": "ANYTHING", "outcome": "skipped"}, format="json").status_code == 400
+    from rest_framework.test import APIClient
+
+    assert APIClient().post("/api/v1/me/tutorial", {"key": "RETAILER", "outcome": "skipped"}, format="json").status_code in (401, 403)

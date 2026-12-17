@@ -948,6 +948,27 @@ paths:
       responses:
         '200':
           description: Contexte utilisateur (voir GET /me)
+  /api/v1/me/tutorial:
+    post:
+      operationId: me_tutorial_create
+      description: 'Guided tour of the application: remember that it was completed
+        or skipped (per profile).'
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TutorialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TutorialRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
   /api/v1/notifications:
     get:
       operationId: notifications_retrieve
@@ -2797,6 +2818,16 @@ components:
       required:
       - email
       - role
+    KeyEnum:
+      enum:
+      - RETAILER
+      - WHOLESALER
+      - PLATFORM
+      type: string
+      description: |-
+        * `RETAILER` - RETAILER
+        * `WHOLESALER` - WHOLESALER
+        * `PLATFORM` - PLATFORM
     LanguageEnum:
       enum:
       - fr
@@ -3052,6 +3083,14 @@ components:
           maxLength: 10
       required:
       - code
+    OutcomeEnum:
+      enum:
+      - completed
+      - skipped
+      type: string
+      description: |-
+        * `completed` - completed
+        * `skipped` - skipped
     PasswordResetConfirmRequest:
       type: object
       properties:
@@ -3744,6 +3783,19 @@ components:
       required:
       - action
       - version
+    TutorialRequest:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/KeyEnum'
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        seen:
+          type: boolean
+          default: true
+      required:
+      - key
+      - outcome
   securitySchemes:
     sessionCookie:
       type: apiKey

@@ -21,8 +21,8 @@ function sources(dir: string): string[] {
     return /\.(tsx?|jsx?)$/.test(name) && !/\.test\./.test(name) ? [p] : [];
   });
 }
-const FR = flatten(fr as Tree);
-const AR = flatten(ar as Tree);
+const FR = flatten(fr as unknown as Tree); // arrays (tour points) flatten to indexed keys
+const AR = flatten(ar as unknown as Tree);
 const params = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
 
 describe("translations", () => {

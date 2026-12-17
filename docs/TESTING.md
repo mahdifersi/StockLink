@@ -66,11 +66,11 @@ Voir la section « Dernière exécution » de [PROJECT_STATUS.md](../PROJECT_STA
 
 | Suite | Résultat |
 |---|---|
-| Backend pytest (PostgreSQL 16 local et Compose depuis zéro) | 140 réussis, 1 ignoré volontairement (benchmark opt-in) |
+| Backend pytest (PostgreSQL 16 local et Compose depuis zéro) | 141 réussis, 1 ignoré volontairement (benchmark opt-in) |
 | ruff | 0 erreur |
-| Frontend eslint / tsc / vitest | 0 problème / OK / 12 tests passés |
+| Frontend eslint / tsc / vitest | 0 problème / OK / 14 tests passés |
 | Build Vite | OK |
-| Playwright | 8/8 réussis |
+| Playwright | 9/9 réussis |
 
 ## Panne contrôlée de la base (L0)
 

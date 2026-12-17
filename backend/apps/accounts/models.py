@@ -41,6 +41,8 @@ class User(AbstractBaseUser, PermissionsMixin):
     totp_secret = models.CharField(max_length=64, blank=True)
     totp_confirmed_at = models.DateTimeField(null=True, blank=True)
     totp_last_step = models.BigIntegerField(null=True, blank=True)  # replay protection
+    # Guided tours already finished or skipped, per profile ("RETAILER", "WHOLESALER", "PLATFORM").
+    tutorials_seen = models.JSONField(default=list, blank=True)
     date_joined = models.DateTimeField(default=timezone.now)
 
     objects = UserManager()

@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
 import type { Notification, Page } from "@/api/types";
+import { ProductTour, replayTour, type TourKey } from "@/components/ProductTour";
 import { Alert, Button, cx, Select } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { homePath, useSession } from "@/lib/session";
@@ -88,7 +89,7 @@ function NotificationBell() {
 
 export interface NavItem { to: string; label: string; icon: string; end?: boolean; badge?: number }
 
-export function AppShell({ nav, children }: { nav: NavItem[]; children?: ReactNode }) {
+export function AppShell({ nav, children, tour }: { nav: NavItem[]; children?: ReactNode; tour?: TourKey }) {
   const { t } = useTranslation();
   const { me, org, logout } = useSession();
   const navigate = useNavigate();
@@ -107,6 +108,11 @@ export function AppShell({ nav, children }: { nav: NavItem[]; children?: ReactNo
           <div className="flex items-center gap-1">
             <OrgSwitcher />
             <NotificationBell />
+            {tour && (
+              <button type="button" onClick={replayTour} aria-label={t("tour.guide_aria")} className="min-h-touch rounded-lg px-3 text-sm font-semibold text-navy hover:bg-navy-100">
+                <span aria-hidden>❓</span><span className="ms-1 hidden sm:inline">{t("tour.guide")}</span>
+              </button>
+            )}
             <LanguageToggle />
             <button type="button" className="min-h-touch rounded-lg px-3 text-sm font-semibold text-navy hover:bg-navy-100" onClick={async () => { await logout(); navigate("/login"); }}>
               {t("nav.logout")}
@@ -132,6 +138,7 @@ export function AppShell({ nav, children }: { nav: NavItem[]; children?: ReactNo
         )}
         {children ?? <Outlet />}
       </main>
+      {tour && <ProductTour tourKey={tour} />}
       <nav aria-label={t("nav.main")} className="fixed inset-x-0 bottom-0 z-20 grid border-t border-navy-100 bg-white lg:hidden" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0,1fr))` }}>
         {nav.map((n) => (
           <NavLink key={n.to} to={n.to} end={n.end} className={({ isActive }) => cx("relative flex min-h-[56px] flex-col items-center justify-center text-[11px] font-semibold", isActive ? "text-petrol" : "text-navy-500")}>

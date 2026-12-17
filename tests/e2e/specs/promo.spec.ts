@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { apiFor, login } from "./helpers";
+import { apiFor, ensureStock, login } from "./helpers";
 
 // Wholesaler creates a promo code in the UI; a retailer applies it in the cart; the order is discounted.
 test("wholesaler promo code applied by a retailer at checkout", async ({ browser }) => {
   const code = `E2E${Date.now().toString(36).toUpperCase()}`;
+  await ensureStock(browser, "grossiste-a@example.test", "HUILE-12", 10);
 
   const sellerCtx = await browser.newContext();
   const seller = await sellerCtx.newPage();

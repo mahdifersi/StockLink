@@ -17,6 +17,7 @@ from apps.accounts.serializers import (
     ProfileUpdateSerializer,
     RegisterSerializer,
     TokenSerializer,
+    TutorialSerializer,
     me_payload,
 )
 from apps.common.context import SESSION_KEY
@@ -58,6 +59,21 @@ class LoginView(APIView):
         user = services.login_user(request, s.validated_data["email"], s.validated_data["password"])
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")  # rotates session key
         request.session.pop(services.OTP_SESSION_KEY, None)  # the second factor is asked again at each login
+        return Response(me_payload(request))
+
+
+class TutorialView(APIView):
+    """Guided tour of the application: remember that it was completed or skipped (per profile)."""
+
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=TutorialSerializer, responses={200: GENERIC})
+    def post(self, request):
+        s = TutorialSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        request.user = services.mark_tutorial(
+            request.user, s.validated_data["key"], s.validated_data["outcome"], s.validated_data["seen"]
+        )
         return Response(me_payload(request))
 
 

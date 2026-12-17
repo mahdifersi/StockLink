@@ -16,7 +16,7 @@ export interface ActiveOrg extends OrgSummary {
 }
 export interface Me {
   authenticated: boolean;
-  user?: { id: number; email: string; first_name: string; last_name: string; preferred_language: "fr" | "ar"; email_verified: boolean; is_platform_admin: boolean; otp?: { required: boolean; enrolled: boolean; verified: boolean } };
+  user?: { id: number; email: string; first_name: string; last_name: string; preferred_language: "fr" | "ar"; email_verified: boolean; is_platform_admin: boolean; tutorials_seen?: string[]; otp?: { required: boolean; enrolled: boolean; verified: boolean } };
   memberships?: OrgSummary[];
   active_organization?: ActiveOrg | null;
 }

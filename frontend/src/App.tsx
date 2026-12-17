@@ -80,7 +80,7 @@ function BuyerShell() {
     { to: "/buy/orders", label: t("nav.orders"), icon: "📦" },
     { to: "/buy/account", label: t("nav.account"), icon: "👤" },
   ];
-  return <AppShell nav={nav} />;
+  return <AppShell nav={nav} tour="RETAILER" />;
 }
 
 function SellerShell() {
@@ -93,7 +93,7 @@ function SellerShell() {
     { to: "/sell/stock", label: t("nav.stock"), icon: "📊" },
     { to: "/sell/settings", label: t("nav.settings"), icon: "⚙️" },
   ];
-  return <AppShell nav={nav} />;
+  return <AppShell nav={nav} tour="WHOLESALER" />;
 }
 
 function PlatformShell() {
@@ -106,7 +106,7 @@ function PlatformShell() {
     { to: "/platform/plans", label: t("nav.plans"), icon: "💳" },
     { to: "/platform/more", label: t("nav.more"), icon: "☰" },
   ];
-  return <AppShell nav={nav} />;
+  return <AppShell nav={nav} tour="PLATFORM" />;
 }
 
 function PlatformMore() {

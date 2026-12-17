@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { apiFor, login } from "./helpers";
+import { apiFor, ensureStock, login } from "./helpers";
 
 const BUYER = "epicerie-sfax@example.test";
 
@@ -28,6 +28,8 @@ async function act(page: Page, label: string) {
 
 // T05 + spec §15 Playwright journeys: multi-seller purchase, then preparation through reception, two sessions.
 test("multi-seller checkout, wholesaler processing, retailer reception", async ({ browser }) => {
+  await ensureStock(browser, "grossiste-a@example.test", "HUILE-12", 10);
+  await ensureStock(browser, "grossiste-b@example.test", "EAU-6", 3);
   const buyerCtx = await browser.newContext();
   const buyer = await buyerCtx.newPage();
   const buyerErrors = watchConsole(buyer);

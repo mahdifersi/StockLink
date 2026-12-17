@@ -48,6 +48,8 @@ Format court : contexte → décision → conséquence. Les décisions marquées
 
 **D22 — Codes promo propres à chaque grossiste.** Un grossiste ne peut remiser que ses propres marchandises ; la plateforme n'en finance aucun. Remise calculée et figée par le serveur, jamais par le client ; plafonds d'utilisation garantis sous verrou ; une commande refusée, annulée ou expirée rend son utilisation. Gestion réservée au propriétaire (`prices.edit`), comme les prix.
 
+**D23 — Visite guidée mémorisée côté serveur.** Le tutoriel de première connexion est enregistré par utilisateur et par espace dans la base (`User.tutorials_seen`) plutôt que dans le navigateur : il n'apparaît qu'une fois, même sur un autre appareil, et chaque espace (un utilisateur peut être détaillant et grossiste) a sa propre visite. Les étapes ouvrent la vraie page expliquée (fenêtre modale, pas de surlignage d'éléments, plus robuste aux évolutions d'écran) et sont filtrées par les permissions du rôle.
+
 ## À valider avant commercialisation
 
 | Sujet | Choix V1 | Question ouverte |

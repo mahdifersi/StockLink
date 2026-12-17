@@ -15,4 +15,8 @@ class Command(BaseCommand):
         if not user:
             raise CommandError("Aucun administrateur plateforme avec cet email.")
         otp_reset(user, actor_label="manage.py reset_admin_otp")
-        self.stdout.write(self.style.SUCCESS(f"Second facteur réinitialisé pour {user.email} : nouvel enrôlement à la prochaine connexion."))
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Second facteur réinitialisé pour {user.email} : nouvel enrôlement à la prochaine connexion."
+            )
+        )

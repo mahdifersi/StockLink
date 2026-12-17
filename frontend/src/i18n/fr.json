@@ -1142,5 +1142,300 @@
     "applied": "Code appliqué :",
     "remove_for": "Retirer le code promo de {{name}}",
     "discount_line": "Remise ({{code}})"
+  },
+  "tour": {
+    "guide": "Guide",
+    "guide_aria": "Revoir la visite guidée",
+    "label": "Visite guidée",
+    "step": "Étape {{n}} sur {{total}}",
+    "skip": "Passer le tutoriel",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "start": "Commencer la visite",
+    "finish": "Terminer",
+    "progress": "Progression de la visite",
+    "RETAILER": {
+      "welcome": {
+        "title": "Bienvenue sur StockLink",
+        "body": "StockLink vous permet de comparer les grossistes, de commander chez plusieurs d'entre eux en une seule fois et de suivre chaque commande jusqu'à la réception. Cette visite dure environ 2 minutes ; vous pouvez la passer et la revoir à tout moment avec le bouton « Guide ».",
+        "points": [
+          "Les prix affichés sont ceux fixés par les grossistes, sans commission ajoutée.",
+          "Le paiement se fait hors plateforme, directement au grossiste, selon vos accords.",
+          "Toutes vos commandes et vos échanges restent tracés dans votre espace."
+        ]
+      },
+      "home": {
+        "title": "Votre tableau de bord",
+        "body": "L'accueil résume votre activité en un coup d'œil.",
+        "points": [
+          "Commandes en cours et réceptions à confirmer.",
+          "« Commander à nouveau » prépare un panier à partir d'une ancienne commande, aux prix actuels, sans rien valider automatiquement.",
+          "Vos favoris et les fournisseurs qui livrent votre adresse.",
+          "Les indicateurs du mois : achats, commandes et paiements déclarés."
+        ]
+      },
+      "catalog": {
+        "title": "Rechercher dans le catalogue",
+        "body": "Le catalogue réunit les offres de tous les grossistes actifs.",
+        "points": [
+          "Cherchez par nom, marque, code-barres ou référence.",
+          "Filtrez par catégorie, disponibilité, prix, conditionnement et grossistes qui livrent votre ville.",
+          "Chaque offre affiche le prix du lot en grand et le prix par pièce, pour comparer des conditionnements différents."
+        ]
+      },
+      "offer": {
+        "title": "Lots, minimums et paliers",
+        "body": "Chaque grossiste vend par lots (carton, pack, sac…).",
+        "points": [
+          "Minimum et pas de commande : « minimum 2, par 2 » autorise 2, 4, 6… ; une quantité impossible est refusée et la plus proche vous est proposée.",
+          "Prix dégressifs : à partir d'un certain nombre de lots, un prix plus bas s'applique à toute la ligne.",
+          "« Encore N pour le palier suivant » vous indique quand il devient intéressant d'en prendre davantage."
+        ]
+      },
+      "compare": {
+        "title": "Comparer pour un besoin réel",
+        "body": "Depuis une offre, « Comparer » montre toutes les offres du même produit.",
+        "points": [
+          "Indiquez votre besoin en pièces (par exemple 50 bouteilles) : StockLink calcule pour chaque offre le nombre de lots, le surplus et le montant à commander.",
+          "Distinguez « Prix par pièce » (le moins cher à l'unité) et « Montant à commander » (votre dépense réelle pour ce besoin).",
+          "Les frais de livraison sont pris en compte lorsque votre adresse est connue."
+        ]
+      },
+      "cart": {
+        "title": "Un panier pour plusieurs grossistes",
+        "body": "Le panier regroupe vos articles par grossiste : chaque groupe deviendra une commande séparée.",
+        "points": [
+          "Choisissez la livraison ou le retrait en magasin (sans frais) pour chaque grossiste.",
+          "Une barre indique ce qui manque pour atteindre le minimum du grossiste, et le montant restant pour la livraison offerte.",
+          "Saisissez le code promo d'un grossiste dans son groupe : la remise s'affiche aussitôt.",
+          "Le panier ne réserve rien : le stock est vérifié et réservé seulement à la validation."
+        ]
+      },
+      "checkout": {
+        "title": "Valider en toute sécurité",
+        "body": "« Vérifier et valider » affiche un récapitulatif calculé par le serveur, valable 15 minutes.",
+        "points": [
+          "Si un prix, des frais ou un stock changent avant la validation, l'ancien et le nouveau total vous sont montrés : rien n'est validé sans votre accord.",
+          "Un double clic ou une coupure réseau ne crée jamais de commande en double.",
+          "Après validation, chaque grossiste dispose de 24 h pour accepter ; sinon la commande expire et le stock est libéré."
+        ]
+      },
+      "orders": {
+        "title": "Suivre vos commandes",
+        "body": "Dans « Commandes », chaque commande a sa chronologie complète.",
+        "points": [
+          "États : envoyée, acceptée, en préparation, expédiée ou prête au retrait, livrée.",
+          "Échangez avec le grossiste dans le fil de messages de la commande.",
+          "Téléchargez le bon de commande et le bon de livraison (PDF).",
+          "Confirmez la réception une fois la marchandise reçue."
+        ]
+      },
+      "incidents": {
+        "title": "Un problème à la livraison ?",
+        "body": "Après la livraison, ouvrez un incident depuis la commande.",
+        "points": [
+          "Colis manquant, retard, produit endommagé ou quantité incorrecte : indiquez les lignes et quantités concernées, et joignez des photos.",
+          "Le grossiste vous répond dans un fil privé ; l'équipe StockLink peut intervenir si nécessaire.",
+          "Seuls les lots effectivement repris par le grossiste réintègrent son stock."
+        ]
+      },
+      "account": {
+        "title": "Votre compte et votre équipe",
+        "body": "Dans « Compte », vous gérez votre entreprise.",
+        "points": [
+          "Vos adresses de livraison et l'adresse par défaut.",
+          "Vos collaborateurs : un « acheteur » peut commander sans gérer l'équipe.",
+          "Votre mot de passe, votre langue (français ou arabe) et vos informations personnelles."
+        ]
+      },
+      "end": {
+        "title": "C'est parti !",
+        "body": "Vous connaissez l'essentiel pour passer votre première commande.",
+        "points": [
+          "Revoyez cette visite à tout moment avec le bouton « Guide » en haut de l'écran.",
+          "La page « Aide » répond aux questions fréquentes.",
+          "Bonne première commande !"
+        ]
+      }
+    },
+    "WHOLESALER": {
+      "welcome": {
+        "title": "Bienvenue sur StockLink",
+        "body": "Publiez votre catalogue, recevez les commandes de détaillants de toute la Tunisie et suivez-les jusqu'à la livraison. Cette visite dure environ 2 minutes ; revoyez-la à tout moment avec le bouton « Guide ».",
+        "points": [
+          "Aucune commission sur vos ventes : vous payez un abonnement selon votre formule.",
+          "Les paiements se font hors plateforme ; vous les déclarez pour suivre vos encaissements.",
+          "Chaque action est tracée : prix, stock, commandes et paiements."
+        ]
+      },
+      "home": {
+        "title": "Votre tableau de bord",
+        "body": "L'accueil rassemble ce qui demande votre attention.",
+        "points": [
+          "Commandes à accepter, triées par échéance (24 h pour répondre).",
+          "Préparations en cours, ruptures et stocks bas.",
+          "Encaissements déclarés et indicateurs du mois."
+        ]
+      },
+      "offers": {
+        "title": "Vos offres",
+        "body": "Une offre associe un produit du référentiel commun à vos conditions de vente.",
+        "points": [
+          "Choisissez la référence du produit, ou proposez-en une nouvelle : StockLink la vérifie avant qu'elle soit visible.",
+          "Indiquez votre SKU, l'unité de vente, le nombre de pièces par lot, le minimum et le pas de commande.",
+          "Publiez l'offre : elle est visible des détaillants tant que votre abonnement est actif."
+        ]
+      },
+      "pricing": {
+        "title": "Prix et paliers",
+        "body": "Vous fixez librement vos prix.",
+        "points": [
+          "Prix du lot au format 24,000 TND ; le prix par pièce est calculé pour l'affichage.",
+          "Ajoutez des prix dégressifs : par exemple 22,500 TND dès 10 cartons, appliqué à toute la ligne.",
+          "Un changement de prix ne modifie jamais une commande déjà passée ; un détaillant en cours de validation doit reconfirmer."
+        ]
+      },
+      "import": {
+        "title": "Import en masse",
+        "body": "Mettez à jour tout votre catalogue et votre stock en une fois.",
+        "points": [
+          "Téléchargez le modèle CSV ou Excel, complétez-le, puis importez-le.",
+          "Un aperçu montre les créations, mises à jour et erreurs ligne par ligne ; rien n'est appliqué tant qu'il reste une erreur.",
+          "Le fichier des erreurs est téléchargeable pour les corriger rapidement."
+        ]
+      },
+      "stock": {
+        "title": "Votre stock",
+        "body": "Stock disponible = stock physique − stock réservé par les commandes en cours.",
+        "points": [
+          "Une commande validée réserve le stock, l'expédition le fait sortir, une annulation le libère.",
+          "Enregistrez une réception, une vente en magasin ou un ajustement, toujours avec un motif.",
+          "Chaque mouvement est historisé et une alerte vous prévient sous le seuil bas."
+        ]
+      },
+      "orders": {
+        "title": "Traiter les commandes",
+        "body": "Chaque commande n'affiche que les actions permises à cette étape.",
+        "points": [
+          "Acceptez ou refusez (avec un motif) dans les 24 h ; passé ce délai, la commande expire et le stock est libéré.",
+          "Enchaînez la préparation, puis l'expédition (livraison) ou « prête au retrait ».",
+          "Déclarez la livraison avec sa date et imprimez le bon de livraison.",
+          "Répondez aux messages et aux incidents depuis la commande."
+        ]
+      },
+      "payments": {
+        "title": "Encaissements",
+        "body": "Suivez ce que vos clients vous ont réglé.",
+        "points": [
+          "Après la remise, déclarez le règlement : date, montant, mode (espèces, chèque, virement…) et référence.",
+          "Un remboursement se déclare séparément ; les indicateurs utilisent la date de chaque événement.",
+          "Ces déclarations ne sont pas des transactions bancaires : elles servent à votre suivi."
+        ]
+      },
+      "promos": {
+        "title": "Codes promo",
+        "body": "Offrez des remises à vos clients détaillants.",
+        "points": [
+          "Créez des codes en pourcentage ou en montant fixe, avec dates, minimum et limites d'utilisation.",
+          "Les détaillants les saisissent dans leur panier ; la remise ne porte que sur vos marchandises, jamais sur les frais.",
+          "Suivez le nombre d'utilisations et le total des remises accordées."
+        ]
+      },
+      "delivery": {
+        "title": "Livraison et retrait",
+        "body": "Définissez où et à quelles conditions vous livrez.",
+        "points": [
+          "Zones par gouvernorat (et ville si besoin) : frais, minimum de commande, livraison offerte dès un montant, délai.",
+          "Retrait en magasin à votre adresse, sans frais pour le détaillant.",
+          "Un aperçu calcule les frais pour une adresse test."
+        ]
+      },
+      "plan": {
+        "title": "Votre abonnement",
+        "body": "Votre formule détermine vos capacités.",
+        "points": [
+          "Nombre d'offres publiées et de membres actifs selon la formule.",
+          "Demandez un changement de formule ; StockLink l'active après règlement.",
+          "À l'expiration, vos offres sortent des recherches mais vos commandes en cours restent traitables : aucune donnée n'est supprimée."
+        ]
+      },
+      "team": {
+        "title": "Votre équipe",
+        "body": "Travaillez à plusieurs avec des droits adaptés.",
+        "points": [
+          "Commercial : traite les commandes et les messages, sans modifier les prix ni les paiements.",
+          "Magasinier : stock et préparation, sans voir les montants.",
+          "Révoquez un accès à tout moment : il est retiré immédiatement."
+        ]
+      },
+      "end": {
+        "title": "C'est parti !",
+        "body": "Vous connaissez l'essentiel pour vendre sur StockLink.",
+        "points": [
+          "Revoyez cette visite à tout moment avec le bouton « Guide » en haut de l'écran.",
+          "La page « Aide » répond aux questions fréquentes.",
+          "Bonnes ventes !"
+        ]
+      }
+    },
+    "PLATFORM": {
+      "welcome": {
+        "title": "Espace d'administration",
+        "body": "Vous garantissez la fiabilité de la place de marché.",
+        "points": [
+          "Toutes vos interventions sont inscrites au journal d'audit.",
+          "En production, l'accès exige un second facteur : un code à 6 chiffres de votre application d'authentification."
+        ]
+      },
+      "reviews": {
+        "title": "Valider les entreprises",
+        "body": "Les nouvelles entreprises n'ont accès à rien de commercial avant votre validation.",
+        "points": [
+          "Examinez les informations et les justificatifs privés (chaque consultation est tracée).",
+          "Validez, refusez ou suspendez : le motif public est envoyé à l'entreprise, la note interne reste privée.",
+          "Une entreprise refusée peut corriger son dossier et le soumettre à nouveau."
+        ]
+      },
+      "products": {
+        "title": "Référentiel produits",
+        "body": "Les références communes rendent les offres comparables.",
+        "points": [
+          "Validez, refusez ou fusionnez les références proposées par les grossistes (doublons par GTIN ou par nom).",
+          "Seules les références validées rendent les offres visibles des détaillants."
+        ]
+      },
+      "incidents": {
+        "title": "Incidents",
+        "body": "Suivez les litiges entre détaillants et grossistes.",
+        "points": [
+          "Consultez les incidents ouverts et leurs échanges.",
+          "Intervenez si nécessaire : décision motivée, livraison impossible ou clôture exceptionnelle, toujours auditées."
+        ]
+      },
+      "plans": {
+        "title": "Abonnements",
+        "body": "Pilotez l'offre commerciale de StockLink.",
+        "points": [
+          "Modifiez les formules : prix, nombre d'offres et de membres.",
+          "Activez les demandes de changement après règlement et suivez les échéances."
+        ]
+      },
+      "oversight": {
+        "title": "Supervision",
+        "body": "Le menu « Plus » regroupe les outils de contrôle.",
+        "points": [
+          "Commandes de toute la plateforme et catégories du catalogue.",
+          "Journal d'audit des actions sensibles.",
+          "Suivi des emails : envois, échecs et relances."
+        ]
+      },
+      "end": {
+        "title": "Prêt",
+        "body": "Vous connaissez les outils d'administration.",
+        "points": [
+          "Revoyez cette visite à tout moment avec le bouton « Guide » en haut de l'écran."
+        ]
+      }
+    }
   }
 }

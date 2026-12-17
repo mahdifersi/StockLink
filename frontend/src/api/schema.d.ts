@@ -796,6 +796,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/tutorial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Guided tour of the application: remember that it was completed or skipped (per profile). */
+        post: operations["me_tutorial_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -1965,6 +1982,13 @@ export interface components {
             role: components["schemas"]["RoleEnum"];
         };
         /**
+         * @description * `RETAILER` - RETAILER
+         *     * `WHOLESALER` - WHOLESALER
+         *     * `PLATFORM` - PLATFORM
+         * @enum {string}
+         */
+        KeyEnum: "RETAILER" | "WHOLESALER" | "PLATFORM";
+        /**
          * @description * `fr` - fr
          *     * `ar` - ar
          * @enum {string}
@@ -2063,6 +2087,12 @@ export interface components {
         OtpCodeRequest: {
             code: string;
         };
+        /**
+         * @description * `completed` - completed
+         *     * `skipped` - skipped
+         * @enum {string}
+         */
+        OutcomeEnum: "completed" | "skipped";
         PasswordResetConfirmRequest: {
             token: string;
             password: string;
@@ -2323,6 +2353,12 @@ export interface components {
             reason?: string;
             /** Format: date */
             delivered_on?: string;
+        };
+        TutorialRequest: {
+            key: components["schemas"]["KeyEnum"];
+            outcome: components["schemas"]["OutcomeEnum"];
+            /** @default true */
+            seen: boolean;
         };
     };
     responses: never;
@@ -3456,6 +3492,29 @@ export interface operations {
             content: {
                 "application/json": components["schemas"]["ActiveOrgRequest"];
                 "multipart/form-data": components["schemas"]["ActiveOrgRequest"];
+            };
+        };
+        responses: {
+            /** @description Contexte utilisateur (voir GET /me) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_tutorial_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TutorialRequest"];
+                "multipart/form-data": components["schemas"]["TutorialRequest"];
             };
         };
         responses: {

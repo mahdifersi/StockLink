@@ -28,6 +28,7 @@ urlpatterns = [
     path("auth/otp/verify", acc.OtpVerifyView.as_view()),
     path("me", acc.MeView.as_view()),
     path("me/active-organization", acc.ActiveOrganizationView.as_view()),
+    path("me/tutorial", acc.TutorialView.as_view()),
     # Reference data
     path("reference/governorates", org.GovernoratesView.as_view()),
     path("reference/categories", cat.CategoriesView.as_view()),

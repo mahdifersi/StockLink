@@ -2,6 +2,16 @@
 
 Format inspiré de Keep a Changelog. Dates au format AAAA-MM-JJ.
 
+## [1.2.0] — 2026-12-17
+
+### Ajouté
+
+- **Visite guidée à la première connexion** : tutoriel détaillé propre à chaque espace (détaillant 11 étapes, grossiste jusqu'à 13, administration 7) qui ouvre la page de chaque service expliqué ; étapes filtrées selon le rôle (un magasinier ne voit ni prix, ni codes promo, ni encaissements) ; mémorisé côté serveur par utilisateur et par espace (`POST /me/tutorial`), passable (bouton ou Échap) et rejouable à tout moment avec le bouton « Guide » ; français et arabe.
+
+### Tests
+
+- Scénarios e2e rendus rejouables sur les données de démonstration : réapprovisionnement préalable par le grossiste (mouvement de stock « réception ») lorsque le disponible ne suffit plus.
+
 ## [1.1.0] — 2026-12-17
 
 ### Ajouté

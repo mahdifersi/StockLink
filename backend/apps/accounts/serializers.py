@@ -37,6 +37,12 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     password = serializers.CharField(write_only=True)
 
 
+class TutorialSerializer(serializers.Serializer):
+    key = serializers.ChoiceField(choices=["RETAILER", "WHOLESALER", "PLATFORM"])
+    outcome = serializers.ChoiceField(choices=["completed", "skipped"])
+    seen = serializers.BooleanField(default=True)  # false: show the tour again at next visit
+
+
 class OtpCodeSerializer(serializers.Serializer):
     code = serializers.CharField(max_length=10)
 
@@ -105,6 +111,7 @@ def me_payload(request):
             "preferred_language": user.preferred_language,
             "email_verified": bool(user.email_verified_at),
             "is_platform_admin": user.is_platform_admin,
+            "tutorials_seen": list(user.tutorials_seen or []),
             **({"otp": otp_state(request)} if user.is_platform_admin else {}),
         },
         "memberships": [{**org_summary(m.organization), "role": m.role} for m in memberships],

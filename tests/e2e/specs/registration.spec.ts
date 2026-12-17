@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { login } from "./helpers";
+import { login, pendingTour } from "./helpers";
 
 const MAILPIT = process.env.E2E_MAILPIT_URL ?? "http://localhost:8025";
 
@@ -90,6 +90,12 @@ test("keyboard-only login reaches the dashboard", async ({ page }) => {
   await page.keyboard.type(password("epicerie-tunis@example.test"));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/buy/);
+  if (await pendingTour(page)) {
+    // The first-visit guided tour is a modal dialog: Escape closes it.
+    await expect(page.getByRole("button", { name: "Passer le tutoriel" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
   // Skip link is the first focusable element of the application shell.
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Aller au contenu" })).toBeFocused();

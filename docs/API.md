@@ -58,7 +58,7 @@ Un code appartient à un grossiste et ne remise que ses marchandises (jamais les
 |---|---|
 | Santé | `GET /health/live`, `GET /health/ready` |
 | Authentification | `GET /auth/csrf`, `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/verify-email`, `/auth/resend-verification`, `/auth/password-reset`, `/auth/password-reset/confirm`, `/auth/change-password` |
-| Contexte | `GET/PATCH /me`, `POST /me/active-organization` |
+| Contexte | `GET/PATCH /me` (dont `user.tutorials_seen`), `POST /me/active-organization`, `POST /me/tutorial` (visite guidée terminée ou passée, par espace `RETAILER`/`WHOLESALER`/`PLATFORM` ; `seen: false` la réactive) |
 | Référentiels | `GET /reference/governorates`, `/reference/categories`, `/plans` |
 | Entreprise | `GET/PATCH /organization`, `POST /organization/submit`, `PATCH /organization/shop`, `GET/POST /organization/documents` (+ `/download`), membres, invitations, transfert de propriété, adresses ; `GET /invitations/lookup`, `POST /invitations/accept` |
 | Catalogue acheteur | `GET /offers` (q, category, seller, available, governorate, city, include_pickup, price_min/max, pieces_per_unit, sort), `GET /offers/{id}`, `GET /products/{id}/offers?need_pieces=` (comparaison pour un besoin en pièces), favoris, `GET /sellers`, `POST/DELETE /sellers/{id}/follow`, `GET /buy/dashboard` |

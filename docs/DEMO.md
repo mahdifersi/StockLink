@@ -38,6 +38,8 @@ Fichiers d'import prêts à l'emploi (grossiste A) : [demo/catalogue-valide.csv]
 | 4:30 | Basculer en **العربية** (sélecteur de langue) : interface RTL, montants identiques | Stock → historique des mouvements : réservation puis sortie unique à l'expédition |
 | 5:00 | Fin : indicateurs du mois sur le tableau de bord | Fin : indicateurs vendeur (CA livré, commandes, panier moyen) |
 
+À la première connexion de chaque compte, une **visite guidée** présente les services de l'espace : cliquez « Commencer la visite » pour la montrer, ou « Passer le tutoriel ». Le bouton « ❓ Guide » de l'en-tête la relance à tout moment.
+
 ## Variantes utiles (si le temps le permet)
 
 - **Import** (grossiste A) : Offres → Importer → `catalogue-avec-erreurs.csv` : aperçu ligne par ligne, rien n'est appliqué ; puis `catalogue-valide.csv` : créations/mises à jour, confirmer.

@@ -38,7 +38,9 @@ def current_step(now: float | None = None) -> int:
     return int((time.time() if now is None else now) // PERIOD)
 
 
-def match_step(secret: str, code: str, *, last_used_step: int | None = None, now: float | None = None) -> int | None:
+def match_step(
+    secret: str, code: str, *, last_used_step: int | None = None, now: float | None = None
+) -> int | None:
     """Returns the matching time step, or None. A step already used is refused (no replay)."""
     code = (code or "").strip().replace(" ", "")
     if len(code) != DIGITS or not code.isdigit() or not secret:
