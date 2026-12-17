@@ -878,13 +878,32 @@ class DemoSeeder:
                 lines=[{"order_item_id": item.id, "qty": 2}],
             )
 
+    def build_promos(self):
+        """Wholesaler A: a welcome code (10 %, once per retailer, from 100,000 TND of goods)."""
+        from apps.pricing.models import PromoCode
+
+        PromoCode.objects.get_or_create(
+            seller=self.orgs["A"],
+            code="BIENVENUE10",
+            defaults=dict(
+                kind=PromoCode.Kind.PERCENT,
+                percent_bp=1000,
+                description="Offre de bienvenue : 10 % sur votre commande",
+                min_subtotal_millimes=100_000,
+                max_uses_per_buyer=1,
+                created_by=self.users["grossiste-a"],
+            ),
+        )
+
     def run(self):
         self.build_identities()
         self.build_subscriptions()
         self.build_zones()
         self.build_catalog()
         self.build_orders()
+        self.build_promos()
         from apps.orders.models import Order
+        from apps.pricing.models import PromoCode
 
         self.report.counts = {
             "grossistes": Organization.objects.filter(business_id__startswith="DEMO-W-").count(),
@@ -892,5 +911,6 @@ class DemoSeeder:
             "produits": Product.objects.filter(gtin__in=[p[5] for p in PRODUCTS]).count(),
             "offres": SellerOffer.objects.filter(seller__business_id__startswith="DEMO-W-").count(),
             "commandes": Order.objects.filter(buyer__business_id__startswith="DEMO-R-").count(),
+            "codes promo": PromoCode.objects.filter(seller__business_id__startswith="DEMO-W-").count(),
         }
         return self.report

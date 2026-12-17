@@ -25,6 +25,7 @@ import { PublicLayout } from "@/pages/public/PublicLayout";
 import { ImportPage } from "@/pages/sell/Import";
 import { OfferEditorPage, SellerOffersPage } from "@/pages/sell/Offers";
 import { PlanPage } from "@/pages/sell/Plan";
+import { PromoCodesPage } from "@/pages/sell/Promos";
 import { SellHomePage } from "@/pages/sell/SellHome";
 import { DeliverySettingsPage, ShopSettingsPage } from "@/pages/sell/Settings";
 import { StockPage } from "@/pages/sell/Stock";
@@ -123,6 +124,7 @@ function SellerSettings() {
       <ul className="mx-auto flex w-full max-w-3xl flex-wrap gap-2 text-sm font-semibold">
         <li><Link className="inline-block rounded-lg border border-navy-100 bg-white px-3 py-2" to="/sell/settings/delivery">{t("delivery.title")}</Link></li>
         {can("subscription.manage") && <li><Link className="inline-block rounded-lg border border-navy-100 bg-white px-3 py-2" to="/sell/plan">{t("plan.title")}</Link></li>}
+        {can("prices.edit") && <li><Link className="inline-block rounded-lg border border-navy-100 bg-white px-3 py-2" to="/sell/promos">{t("promo.title")}</Link></li>}
         <li><Link className="inline-block rounded-lg border border-navy-100 bg-white px-3 py-2" to="/sell/incidents">{t("incidents.title")}</Link></li>
         <li><Link className="inline-block rounded-lg border border-navy-100 bg-white px-3 py-2" to="/sell/account">{t("account.title")}</Link></li>
       </ul>
@@ -191,6 +193,7 @@ const router = createBrowserRouter([
           { path: "settings", element: <SellerSettings /> },
           { path: "settings/delivery", element: <DeliverySettingsPage /> },
           { path: "plan", element: <PlanPage /> },
+          { path: "promos", element: <PromoCodesPage /> },
           { path: "incidents", element: <IncidentsPage scope="sell" /> },
           { path: "incidents/:id", element: <IncidentDetailPage scope="sell" /> },
           { path: "account", element: <AccountPage /> },

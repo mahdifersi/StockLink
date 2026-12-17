@@ -46,6 +46,8 @@ Format court : contexte → décision → conséquence. Les décisions marquées
 
 **D21 — Invalidation du cache client au changement d'identité.** Changement d'utilisateur ou d'entreprise : suppression de tous les caches privés puis mise à jour **en place** de la requête `me` (`replaceSession`). `queryClient.clear()` est proscrit à cet endroit : il retire la requête sans notifier les composants montés, qui gardaient l'identité précédente (bug trouvé par les tests e2e).
 
+**D22 — Codes promo propres à chaque grossiste.** Un grossiste ne peut remiser que ses propres marchandises ; la plateforme n'en finance aucun. Remise calculée et figée par le serveur, jamais par le client ; plafonds d'utilisation garantis sous verrou ; une commande refusée, annulée ou expirée rend son utilisation. Gestion réservée au propriétaire (`prices.edit`), comme les prix.
+
 ## À valider avant commercialisation
 
 | Sujet | Choix V1 | Question ouverte |
@@ -57,4 +59,5 @@ Format court : contexte → décision → conséquence. Les décisions marquées
 | Retours | Seuls les lots déclarés revendables réintègrent le stock ; le remboursement est déclaré séparément | Délai maximal de déclaration d'un incident après livraison |
 | Données personnelles | Comptes et entreprises conservés ; historique immuable | Durées de conservation, procédure d'export/suppression (loi organique 2004-63), hébergement en Tunisie ou non |
 | Emails | Relais SMTP à choisir | Fournisseur, domaine expéditeur (SPF/DKIM/DMARC) |
+| Codes promo | Remise sur les marchandises seulement ; minimum de commande et livraison offerte calculés **avant** remise ; un code par grossiste et par commande ; pas de cumul avec d'autres remises que les paliers | Le minimum de commande doit-il s'apprécier après remise ? Faut-il des codes plateforme (financés par StockLink) ou réservés à certains détaillants ? |
 | Validation des dossiers | Justificatif obligatoire (registre de commerce ou patente) | Liste exacte des pièces exigées selon le statut juridique |

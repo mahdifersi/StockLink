@@ -107,9 +107,26 @@ class GroupTotals:
     meets_minimum: bool
     free_delivery_missing_millimes: int | None = None
     errors: list = field(default_factory=list)
+    discount_millimes: int = 0
 
 
-def group_totals(subtotal: int, delivery: DeliveryTerms) -> GroupTotals:
+def promo_discount(
+    kind: str, subtotal: int, percent_bp: int | None = None, amount_millimes: int | None = None
+) -> int:
+    """Discount on goods, in millimes. Percent in basis points rounded half up; a fixed amount is capped
+    at the subtotal. Delivery fees are never discounted."""
+    if subtotal <= 0:
+        return 0
+    if kind == "PERCENT":
+        return min(subtotal, divide_round_half_up(subtotal * int(percent_bp or 0), 10_000))
+    if kind == "AMOUNT":
+        return min(subtotal, int(amount_millimes or 0))
+    raise ValueError(f"unknown promo kind {kind}")
+
+
+def group_totals(subtotal: int, delivery: DeliveryTerms, discount: int = 0) -> GroupTotals:
+    """Seller minimum and free-delivery threshold are evaluated on goods before discount (V1 rule)."""
+    discount = max(0, min(discount, subtotal))
     missing = max(0, delivery.min_order_millimes - subtotal)
     if delivery.method == "PICKUP":
         fee = 0
@@ -127,9 +144,10 @@ def group_totals(subtotal: int, delivery: DeliveryTerms) -> GroupTotals:
         min_order_millimes=delivery.min_order_millimes,
         missing_millimes=missing,
         fee_millimes=fee,
-        total_millimes=subtotal + fee,
+        total_millimes=subtotal - discount + fee,
         meets_minimum=missing == 0,
         free_delivery_missing_millimes=free_missing,
+        discount_millimes=discount,
     )
 
 

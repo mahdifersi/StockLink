@@ -20,6 +20,7 @@ from apps.inventory.models import StockMovement
 from apps.inventory.services import apply_movement, lock_balances
 from apps.messaging.models import enqueue
 from apps.organizations.models import Address, DeliveryRule, Organization
+from apps.pricing import promos
 from apps.pricing.delivery import DELIVERY, PICKUP, resolve_delivery
 from apps.pricing.engine import (
     applicable_unit_price,
@@ -30,6 +31,7 @@ from apps.pricing.engine import (
     previous_valid_quantity,
     quantity_error,
 )
+from apps.pricing.models import PromoRedemption
 from apps.subscriptions.services import seller_is_active
 
 
@@ -186,7 +188,13 @@ def compute_groups(cart, org, selection=None, default_address=None):
         errors = []
         if derr:
             errors.append(derr)
-        totals = group_totals(subtotal, terms) if terms else None
+        promo = None
+        if sel.get("promo_code"):
+            promo = promos.evaluate(sel["promo_code"], seller_id=seller_id, buyer=org, subtotal=subtotal)
+            if promo.error:
+                errors.append(promo.error)
+        discount = promo.discount_millimes if promo and not promo.error else 0
+        totals = group_totals(subtotal, terms, discount) if terms else None
         if totals and not totals.meets_minimum:
             errors.append("BELOW_SELLER_MINIMUM")
         if any(p["problems"] for p in payloads):
@@ -204,6 +212,8 @@ def compute_groups(cart, org, selection=None, default_address=None):
                 "pickup_address": seller.pickup_address if method == PICKUP else "",
                 "lines": payloads,
                 "subtotal_millimes": subtotal,
+                "promo": promo.payload() if promo else None,
+                "discount_millimes": discount,
                 "min_order_millimes": totals.min_order_millimes if totals else None,
                 "missing_millimes": totals.missing_millimes if totals else None,
                 "fee_millimes": totals.fee_millimes if totals else None,
@@ -328,6 +338,9 @@ def _normalise_selection(raw_groups):
             "method": method,
             "address_id": str(g.get("address_id")) if method == DELIVERY else None,
         }
+        code = promos.normalise_code(g.get("promo_code"))
+        if code:
+            selection[str(g["seller_id"])]["promo_code"] = code
     return selection
 
 
@@ -346,6 +359,7 @@ def _snapshot(groups, selection):
             "seller_name": g["seller"]["name"],
             "errors": g["errors"],
             "missing_millimes": g["missing_millimes"],
+            "promo": g["promo"],
             "lines": [
                 {
                     "offer_id": line["offer_id"],
@@ -383,6 +397,8 @@ def _snapshot(groups, selection):
                 "pickup_address": g["pickup_address"],
                 "lead_time_days": g["lead_time_days"],
                 "subtotal_millimes": g["subtotal_millimes"],
+                "promo_code": (g["promo"] or {}).get("code", ""),
+                "discount_millimes": g["discount_millimes"],
                 "fee_millimes": g["fee_millimes"],
                 "total_millimes": g["total_millimes"],
                 "lines": [
@@ -496,6 +512,8 @@ def confirm(user, org, quote_id, cart_version):
             "CART_CHANGED", "Le panier a changé depuis le devis. Vérifiez le nouveau récapitulatif."
         )
     offer_ids = [line["offer_id"] for g in quote.snapshot["groups"] for line in g["lines"]]
+    # Lock order: quote → cart → promo codes (by id) → balances (by offer id). Usage limits become race-free.
+    locked_promos = {(str(p.seller_id), p.code): p for p in promos.lock_promos(quote.selection)}
     balances = lock_balances(offer_ids)
     # Re-verify everything with the locked balances.
     groups = compute_groups(cart, org, quote.selection)
@@ -539,6 +557,8 @@ def confirm(user, org, quote_id, cart_version):
             pickup_address=g["pickup_address"],
             lead_time_days=g["lead_time_days"] or 0,
             subtotal_millimes=g["subtotal_millimes"],
+            promo_code=g["promo_code"],
+            discount_millimes=g["discount_millimes"],
             fee_millimes=g["fee_millimes"],
             total_millimes=g["total_millimes"],
             accept_deadline=deadline,
@@ -571,6 +591,13 @@ def confirm(user, org, quote_id, cart_version):
                 reference_type="order",
                 reference_id=order.id,
             )
+        if g["discount_millimes"] > 0:
+            PromoRedemption.objects.create(
+                promo=locked_promos[(g["seller_id"], g["promo_code"])],
+                order=order,
+                buyer=org,
+                discount_millimes=g["discount_millimes"],
+            )
         OrderEvent.objects.create(
             order=order, from_status="", to_status=Order.Status.SUBMITTED, actor=user, actor_organization=org
         )
@@ -590,6 +617,7 @@ def confirm(user, org, quote_id, cart_version):
                 "id": str(o.id),
                 "reference": o.reference,
                 "seller_name": o.seller_name,
+                "discount_millimes": o.discount_millimes,
                 "total_millimes": o.total_millimes,
                 "method": o.method,
             }
@@ -597,3 +625,12 @@ def confirm(user, org, quote_id, cart_version):
         ],
     }
     return 201, body
+
+
+def promo_preview(user, org, seller_id, code):
+    """Checks a code against the current cart for one wholesaler (nothing reserved, nothing counted)."""
+    subtotal = cart_seller_subtotals(user, org).get(str(seller_id))
+    if subtotal is None:
+        raise conflict("GROUP_NOT_IN_CART", "Ce fournisseur n'est pas dans votre panier.")
+    result = promos.evaluate(code, seller_id=seller_id, buyer=org, subtotal=subtotal)
+    return {"seller_id": str(seller_id), "subtotal_millimes": subtotal, **result.payload()}

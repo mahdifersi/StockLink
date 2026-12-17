@@ -2,6 +2,12 @@
 
 Format inspiré de Keep a Changelog. Dates au format AAAA-MM-JJ.
 
+## [1.1.0] — 2026-12-17
+
+### Ajouté
+
+- **Codes promo des grossistes** : création par le propriétaire (pourcentage ou montant fixe, période de validité, minimum de marchandises, plafond global et par détaillant, activation/désactivation, statistiques d'utilisation), saisie par le détaillant dans le panier par grossiste avec vérification immédiate, remise recalculée au devis, recontrôlée sous verrou à la confirmation et figée sur la commande (API, PDF, export CSV). Code `BIENVENUE10` dans les données de démonstration.
+
 ## [1.0.0-rc1] — 2026-12-17
 
 Première version candidate de la V1 (lots L0 à L7 de la spécification).

@@ -48,6 +48,10 @@ Les codes sont stables et traduits côté client (`codes.<CODE>` dans `fr.json`/
 | Même devis, autre clé | `409 QUOTE_ALREADY_CONFIRMED`, une seule validation (T25) |
 | Résultat inconnu côté client | `GET /checkout/confirmations/{key}` → résultat enregistré ou `404` (jamais traité) avant toute nouvelle tentative (T27) |
 
+## Codes promo
+
+Un code appartient à un grossiste et ne remise que ses marchandises (jamais les frais). Le détaillant l'indique par groupe dans `POST /checkout/quote` ; le serveur calcule `discount_millimes` (pourcentage en points de base arrondi au millime, ou montant plafonné aux marchandises), le recontrôle sous verrou à la confirmation et le fige sur la commande (`promo_code`, `discount_millimes` ; `total = subtotal − discount + fee`). Un code inutilisable bloque le groupe (`409 CHECKOUT_BLOCKED`, erreur du groupe : `PROMO_UNKNOWN`, `PROMO_NOT_STARTED`, `PROMO_EXPIRED`, `PROMO_MIN_SUBTOTAL`, `PROMO_EXHAUSTED`, `PROMO_ALREADY_USED`) ; un code modifié entre devis et confirmation donne `409 QUOTE_CHANGED`. Un code désactivé et un code inexistant renvoient la même erreur.
+
 ## Routes
 
 | Domaine | Routes principales |
@@ -58,11 +62,11 @@ Les codes sont stables et traduits côté client (`codes.<CODE>` dans `fr.json`/
 | Référentiels | `GET /reference/governorates`, `/reference/categories`, `/plans` |
 | Entreprise | `GET/PATCH /organization`, `POST /organization/submit`, `PATCH /organization/shop`, `GET/POST /organization/documents` (+ `/download`), membres, invitations, transfert de propriété, adresses ; `GET /invitations/lookup`, `POST /invitations/accept` |
 | Catalogue acheteur | `GET /offers` (q, category, seller, available, governorate, city, include_pickup, price_min/max, pieces_per_unit, sort), `GET /offers/{id}`, `GET /products/{id}/offers?need_pieces=` (comparaison pour un besoin en pièces), favoris, `GET /sellers`, `POST/DELETE /sellers/{id}/follow`, `GET /buy/dashboard` |
-| Panier et validation | `GET /cart`, `PUT/DELETE /cart/lines/{offer_id}`, `POST /checkout/quote`, `POST /checkout/confirm`, `GET /checkout/confirmations/{key}` |
+| Panier et validation | `GET /cart`, `PUT/DELETE /cart/lines/{offer_id}`, `POST /checkout/promo-preview` (vérifie un code pour un grossiste du panier), `POST /checkout/quote` (`groups[].promo_code` facultatif), `POST /checkout/confirm`, `GET /checkout/confirmations/{key}` |
 | Commandes | `GET /orders` (filtres statut/groupe/recherche), `GET /orders/{id}`, `POST /orders/{id}/transitions`, `POST /orders/{id}/payments`, `POST /orders/{id}/incidents`, `POST /orders/{id}/returns`, `GET/POST /orders/{id}/messages`, `GET /orders/{id}/documents/{purchase_order|delivery_note}` (PDF), `GET/POST /orders/{id}/reorder` |
 | Incidents | `GET /incidents`, `GET/POST /incidents/{id}` (décisions), messages, pièces jointes |
 | Notifications | `GET /notifications`, `POST /notifications/read-all`, `POST /notifications/{id}/read` |
-| Espace grossiste | `GET /seller/dashboard`, offres (`/seller/offers`, export CSV, archivage), `POST /seller/products` (proposition de référence), imports (`/seller/imports`, modèle CSV/XLSX, aperçu, confirmation, erreurs CSV), stock (`/seller/inventory`, ajustements, mouvements, réconciliation), zones (`/seller/delivery-rules`, aperçu des frais), abonnement et demandes de plan |
+| Espace grossiste | `GET /seller/dashboard`, offres (`/seller/offers`, export CSV, archivage), `POST /seller/products` (proposition de référence), imports (`/seller/imports`, modèle CSV/XLSX, aperçu, confirmation, erreurs CSV), stock (`/seller/inventory`, ajustements, mouvements, réconciliation), zones (`/seller/delivery-rules`, aperçu des frais), abonnement et demandes de plan, codes promo (`GET/POST /seller/promo-codes`, `GET/PATCH /seller/promo-codes/{id}` avec `expected_version`, réservé à `prices.edit`) |
 | Indicateurs | `GET /reports/metrics?period=`, `GET /reports/orders.csv` |
 | Administration | `/admin/dashboard`, organisations (revue, renouvellement), produits (revue, fusion), catégories, plans, demandes de plan, abonnements, commandes (échec de livraison), `/admin/audit-logs`, `/admin/emails` |
 

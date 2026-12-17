@@ -157,6 +157,7 @@ function Items({ order: o }: { order: OrderDetail }) {
       {amounts && (
         <dl className="mt-2 grid grid-cols-2 gap-1 border-t border-navy-100 pt-2 text-sm">
           <dt>{t("cart.subtotal")}</dt><dd className="text-end"><Money value={o.subtotal_millimes} /></dd>
+          {o.discount_millimes ? <><dt className="text-ok">{t("promo.discount_line", { code: o.promo_code })}</dt><dd className="text-end text-ok">−<Money value={o.discount_millimes} /></dd></> : null}
           <dt>{t("cart.fee")}</dt><dd className="text-end"><Money value={o.fee_millimes} /></dd>
           <dt className="font-semibold">{t("checkout.order_total")}</dt><dd className="text-end"><Money value={o.total_millimes} strong /></dd>
         </dl>

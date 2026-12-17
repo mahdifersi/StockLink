@@ -577,6 +577,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/promo-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Validates a wholesaler promo code against the current cart (the quote re-checks it). */
+        post: operations["checkout_promo_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/checkout/quote": {
         parameters: {
             query?: never;
@@ -1688,6 +1705,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/seller/promo-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Authenticated view bound to the verified active organization. */
+        get: operations["seller_promo_codes_list"];
+        put?: never;
+        /** @description Authenticated view bound to the verified active organization. */
+        post: operations["seller_promo_codes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/seller/promo-codes/{promo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Authenticated view bound to the verified active organization. */
+        get: operations["seller_promo_codes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description Authenticated view bound to the verified active organization. */
+        patch: operations["seller_promo_codes_partial_update"];
+        trace?: never;
+    };
     "/api/v1/seller/subscription": {
         parameters: {
             query?: never;
@@ -2068,6 +2121,20 @@ export interface components {
             last_name?: string;
             preferred_language?: components["schemas"]["LanguageEnum"];
         };
+        PatchedPromoUpdateRequest: {
+            description?: string;
+            percent_bp?: number | null;
+            amount_millimes?: number | null;
+            min_subtotal_millimes?: number;
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            max_uses?: number | null;
+            max_uses_per_buyer?: number | null;
+            is_active?: boolean;
+            expected_version?: number;
+        };
         PatchedRegistrationUpdateRequest: {
             legal_name?: string;
             display_name?: string;
@@ -2153,6 +2220,32 @@ export interface components {
             gtin?: string;
         };
         /**
+         * @description * `PERCENT` - Percent
+         *     * `AMOUNT` - Amount
+         * @enum {string}
+         */
+        PromoCreateKindEnum: "PERCENT" | "AMOUNT";
+        PromoCreateRequest: {
+            description?: string;
+            percent_bp?: number | null;
+            amount_millimes?: number | null;
+            min_subtotal_millimes?: number;
+            /** Format: date-time */
+            starts_at?: string | null;
+            /** Format: date-time */
+            ends_at?: string | null;
+            max_uses?: number | null;
+            max_uses_per_buyer?: number | null;
+            is_active?: boolean;
+            code: string;
+            kind: components["schemas"]["PromoCreateKindEnum"];
+        };
+        PromoPreviewRequest: {
+            /** Format: uuid */
+            seller_id: string;
+            code: string;
+        };
+        /**
          * @description * `DELIVERY` - DELIVERY
          *     * `PICKUP` - PICKUP
          * @enum {string}
@@ -2164,17 +2257,18 @@ export interface components {
             method: components["schemas"]["QuoteGroupMethodEnum"];
             /** Format: uuid */
             address_id?: string | null;
+            promo_code?: string;
         };
         QuoteRequestRequest: {
             groups: components["schemas"]["QuoteGroupRequest"][];
         };
         /**
-         * @description * `ADJUSTMENT` - ADJUSTMENT
+         * @description * `RECEIPT` - RECEIPT
          *     * `STORE_SALE` - STORE_SALE
-         *     * `RECEIPT` - RECEIPT
+         *     * `ADJUSTMENT` - ADJUSTMENT
          * @enum {string}
          */
-        ReasonEnum: "ADJUSTMENT" | "STORE_SALE" | "RECEIPT";
+        ReasonEnum: "RECEIPT" | "STORE_SALE" | "ADJUSTMENT";
         RegisterRequest: {
             /** Format: email */
             email: string;
@@ -3036,6 +3130,29 @@ export interface operations {
             };
             /** @description Aucun effet */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checkout_promo_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoPreviewRequest"];
+                "multipart/form-data": components["schemas"]["PromoPreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Remise calculée */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4712,6 +4829,95 @@ export interface operations {
         responses: {
             /** @description Référence soumise */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    seller_promo_codes_list: {
+        parameters: {
+            query?: {
+                /** @description active | inactive | all */
+                status?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Codes promo du grossiste */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    seller_promo_codes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PromoCreateRequest"];
+                "multipart/form-data": components["schemas"]["PromoCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Code créé */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    seller_promo_codes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                promo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Code promo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    seller_promo_codes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                promo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPromoUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPromoUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Code modifié */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

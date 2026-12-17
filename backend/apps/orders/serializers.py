@@ -50,6 +50,8 @@ def order_summary(o, side, amounts, actions=None):
         d.update(
             {
                 "subtotal_millimes": o.subtotal_millimes,
+                "promo_code": o.promo_code,
+                "discount_millimes": o.discount_millimes,
                 "fee_millimes": o.fee_millimes,
                 "total_millimes": o.total_millimes,
             }

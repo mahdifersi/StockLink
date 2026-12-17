@@ -26,14 +26,14 @@ Dernière mise à jour : 2026-12-17. Source de vérité fonctionnelle : [StockLi
 
 | Contrôle | Commande | Résultat |
 |---|---|---|
-| Backend local (PostgreSQL 16, concurrence réelle) | `cd backend && .venv/Scripts/python -m pytest` | **127 réussis, 1 ignoré** (benchmark opt-in), 0 échec |
-| Backend dans Compose, base créée de zéro (migrations depuis zéro) | `docker compose run --rm backend pytest --create-db` | **127 réussis, 1 ignoré**, 0 échec |
+| Backend local (PostgreSQL 16, concurrence réelle) | `cd backend && .venv/Scripts/python -m pytest` | **139 réussis, 1 ignoré** (benchmark opt-in), 0 échec |
+| Backend dans Compose, base créée de zéro (migrations depuis zéro) | `docker compose run --rm backend pytest --create-db` | **139 réussis, 1 ignoré**, 0 échec |
 | Lint Python | `ruff check .` (local et conteneur) | 0 erreur |
 | Migrations manquantes | `manage.py makemigrations --check --dry-run` | aucune |
 | Schéma OpenAPI | `manage.py spectacular` | 0 avertissement, 0 erreur |
-| Frontend | `docker compose run --rm frontend npm run check` | eslint 0 problème, tsc OK, vitest **11/11** |
+| Frontend | `docker compose run --rm frontend npm run check` | eslint 0 problème, tsc OK, vitest **12/12** |
 | Build frontend | `npm run build` | OK (680 kB, 201 kB gzip) |
-| Playwright (Chromium desktop + Pixel 7) | `docker compose run --rm e2e` | **7/7 réussis** |
+| Playwright (Chromium desktop + Pixel 7) | `docker compose run --rm e2e` | **8/8 réussis** |
 | Stack Compose | `docker compose up -d --build --wait` | 5 services sains (backend, scheduler, postgres, mailpit, proxy) |
 | Panne réelle PostgreSQL | `docker compose stop/start postgres` | 503 puis 200, bandeau affiché puis retiré |
 | Sauvegarde / restauration isolée | `sh infra/backup.sh` puis `sh infra/restore-test.sh` | sommes OK, `pg_restore` OK, volumes identiques, triggers présents |

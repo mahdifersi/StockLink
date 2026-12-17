@@ -1,4 +1,4 @@
-import { formatAmount, formatTND, parseTND, timeLeft } from "./format";
+import { formatAmount, formatTND, parsePercent, parseTND, timeLeft } from "./format";
 
 describe("money formatting (integer millimes)", () => {
   it("formats with 3 decimals and grouped thousands", () => {
@@ -32,5 +32,18 @@ describe("deadline countdown", () => {
     const now = Date.parse("2026-01-01T10:00:00Z");
     expect(timeLeft("2026-01-01T12:30:00Z", now)).toMatchObject({ overdue: false, hours: 2, minutes: 30, label: "2 h 30" });
     expect(timeLeft("2026-01-01T09:00:00Z", now).overdue).toBe(true);
+  });
+});
+
+describe("parsePercent", () => {
+  it("converts percentages to basis points within 0.01–90 %", () => {
+    expect(parsePercent("10")).toBe(1000);
+    expect(parsePercent("12,5")).toBe(1250);
+    expect(parsePercent("0.01")).toBe(1);
+    expect(parsePercent("90")).toBe(9000);
+    expect(parsePercent("95")).toBeNull();
+    expect(parsePercent("0")).toBeNull();
+    expect(parsePercent("abc")).toBeNull();
+    expect(parsePercent("1.234")).toBeNull();
   });
 });

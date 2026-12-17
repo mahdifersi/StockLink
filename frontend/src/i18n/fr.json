@@ -1057,7 +1057,20 @@
     "OTP_REQUIRED": "Confirmez votre code de second facteur pour accéder à l'administration.",
     "OTP_INVALID": "Code incorrect ou expiré.",
     "OTP_ALREADY_ENROLLED": "Le second facteur est déjà configuré.",
-    "OTP_NOT_SETUP": "Configurez d'abord le second facteur."
+    "OTP_NOT_SETUP": "Configurez d'abord le second facteur.",
+    "PROMO_UNKNOWN": "Code promo inconnu ou désactivé pour ce grossiste.",
+    "PROMO_NOT_STARTED": "Ce code n'est pas encore valable.",
+    "PROMO_EXPIRED": "Ce code a expiré.",
+    "PROMO_MIN_SUBTOTAL": "Montant de marchandises insuffisant pour ce code.",
+    "PROMO_EXHAUSTED": "Ce code a atteint son nombre maximal d'utilisations.",
+    "PROMO_ALREADY_USED": "Vous avez déjà utilisé ce code.",
+    "PROMO_CHECKING": "Vérification du code promo…",
+    "PROMO_CODE_FORMAT": "Code de 3 à 32 caractères : lettres, chiffres, tiret ou souligné.",
+    "PROMO_CODE_TAKEN": "Ce code existe déjà.",
+    "PROMO_PERIOD": "La date de fin doit suivre la date de début.",
+    "PROMO_PERCENT_RANGE": "Pourcentage entre 0,01 et 90 %.",
+    "PROMO_AMOUNT_POSITIVE": "Le montant doit être positif.",
+    "GROUP_NOT_IN_CART": "Ce fournisseur n'est plus dans votre panier."
   },
   "otp": {
     "title": "Second facteur d'authentification",
@@ -1073,5 +1086,61 @@
     "code_hint": "Le code change toutes les 30 secondes.",
     "verify": "Vérifier",
     "lost": "Appareil perdu : un autre administrateur réinitialise le second facteur avec la commande reset_admin_otp (action auditée)."
+  },
+  "promo": {
+    "title": "Codes promo",
+    "subtitle": "Remises sur vos marchandises, saisies par les détaillants dans leur panier. Les frais de livraison ne sont jamais remisés.",
+    "new": "Nouveau code",
+    "filter": "Filtrer les codes",
+    "status": {
+      "all": "Tous",
+      "active": "Actifs",
+      "inactive": "Désactivés"
+    },
+    "state": {
+      "active": "Actif",
+      "inactive": "Désactivé",
+      "expired": "Expiré",
+      "exhausted": "Épuisé"
+    },
+    "empty": "Aucun code promo.",
+    "empty_help": "Créez un code pour offrir une remise à vos clients détaillants.",
+    "owner_only": "Seul le propriétaire peut gérer les codes promo.",
+    "min": "Dès",
+    "from": "Du",
+    "until": "jusqu'au",
+    "uses": "{{n}} utilisation(s)",
+    "uses_of": "{{n}} / {{max}} utilisation(s)",
+    "per_buyer": "{{n}} par détaillant",
+    "discount_total": "Remises accordées :",
+    "activate": "Réactiver",
+    "deactivate": "Désactiver",
+    "code": "Code",
+    "code_hint": "3 à 32 caractères : lettres, chiffres, - ou _.",
+    "kind": "Type de remise",
+    "kinds": {
+      "PERCENT": "Pourcentage",
+      "AMOUNT": "Montant fixe"
+    },
+    "percent": "Remise (%)",
+    "percent_hint": "Par exemple 10 ou 12,5 (90 % maximum).",
+    "amount": "Remise (TND)",
+    "min_subtotal": "Montant minimum de marchandises (TND)",
+    "min_hint": "Laisser vide : sans minimum.",
+    "starts": "Valable à partir du",
+    "ends": "Valable jusqu'au (inclus)",
+    "max_uses": "Utilisations au total",
+    "max_per_buyer": "Utilisations par détaillant",
+    "unlimited_hint": "Laisser vide : illimité.",
+    "description": "Description visible du détaillant",
+    "description_hint": "Par exemple : « Offre de bienvenue ».",
+    "rules": "La remise s'applique aux marchandises de vos commandes uniquement. Le minimum de commande et la livraison offerte se calculent avant remise. Une commande refusée, annulée ou expirée libère l'utilisation.",
+    "value_invalid": "Valeur invalide.",
+    "label": "Code promo",
+    "placeholder": "Ex. BIENVENUE10",
+    "apply": "Appliquer",
+    "applied": "Code appliqué :",
+    "remove_for": "Retirer le code promo de {{name}}",
+    "discount_line": "Remise ({{code}})"
   }
 }

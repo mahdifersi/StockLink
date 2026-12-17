@@ -137,6 +137,7 @@ export function CheckoutPage() {
             </ul>
             <dl className="grid grid-cols-2 gap-1 text-sm">
               <dt>{t("cart.subtotal")}</dt><dd className="text-end"><Money value={g.subtotal_millimes} /></dd>
+              {g.discount_millimes > 0 && <><dt className="text-ok">{t("promo.discount_line", { code: g.promo_code })}</dt><dd className="text-end text-ok">−<Money value={g.discount_millimes} /></dd></>}
               <dt>{t("cart.fee")}</dt><dd className="text-end"><Money value={g.fee_millimes} /></dd>
               <dt className="font-semibold">{t("checkout.order_total")}</dt><dd className="text-end"><Money value={g.total_millimes} strong /></dd>
             </dl>

@@ -57,15 +57,23 @@ export interface CartGroup {
 export interface Cart { version: number; address: Address | null; groups: CartGroup[]; line_count: number }
 
 export interface QuoteLine { offer_id: string; sku: string; qty: number; unit_price_millimes: number; tier_min_qty: number | null; line_total_millimes: number; pieces_per_unit: number; sale_unit: string; name_fr: string; name_ar: string; variant: string }
-export interface QuoteGroup { seller_id: string; seller_name: string; method: string; address: Address | null; pickup_address: string; lead_time_days: number; subtotal_millimes: number; fee_millimes: number; total_millimes: number; lines: QuoteLine[] }
+export interface QuoteGroup { seller_id: string; seller_name: string; method: string; address: Address | null; pickup_address: string; lead_time_days: number; subtotal_millimes: number; promo_code: string; discount_millimes: number; fee_millimes: number; total_millimes: number; lines: QuoteLine[] }
 export interface Quote { quote_id: string; cart_version: number; expires_at: string; total_millimes: number; groups: QuoteGroup[]; disclaimer: string }
-export interface ConfirmResult { checkout_group_id: string; total_millimes: number; orders: { id: string; reference: string; seller_name: string; total_millimes: number; method: string }[]; replayed: boolean }
+export interface ConfirmResult { checkout_group_id: string; total_millimes: number; orders: { id: string; reference: string; seller_name: string; discount_millimes?: number; total_millimes: number; method: string }[]; replayed: boolean }
+
+export interface PromoResult { code: string; discount_millimes: number; error: string | null; details: Record<string, number | string>; description: string }
+export interface PromoPreview extends PromoResult { seller_id: string; subtotal_millimes: number }
+export interface PromoCode {
+  id: string; code: string; description: string; kind: "PERCENT" | "AMOUNT"; percent_bp: number | null; amount_millimes: number | null;
+  min_subtotal_millimes: number; starts_at: string | null; ends_at: string | null; max_uses: number | null; max_uses_per_buyer: number | null;
+  is_active: boolean; version: number; created_at: string; uses: number; discount_total_millimes: number;
+}
 
 export interface NextAction { action: string; target: string | null; reason_required: boolean; confirm: boolean }
 export interface OrderSummary {
   id: string; reference: string; status: string; payment_status: string; method: string; buyer_name: string; seller_name: string;
   buyer_id: string; seller_id: string; submitted_at: string; accept_deadline: string; overdue: boolean; ship_city: string; ship_governorate: string;
-  version: number; side: "BUYER" | "SELLER" | "ADMIN"; subtotal_millimes?: number; fee_millimes?: number; total_millimes?: number; next_actions?: NextAction[];
+  version: number; side: "BUYER" | "SELLER" | "ADMIN"; subtotal_millimes?: number; promo_code?: string; discount_millimes?: number; fee_millimes?: number; total_millimes?: number; next_actions?: NextAction[];
 }
 export interface OrderItem { id: number; offer_id: string; sku: string; product_name_fr: string; product_name_ar: string; variant: string; sale_unit: string; pieces_per_unit: number; qty: number; returned_qty: number; unit_price_millimes?: number; tier_min_qty?: number | null; line_total_millimes?: number }
 export interface IncidentSummary { id: string; kind: string; status: string; created_at: string; order_id: string; version: number; admin_intervention: boolean; order_reference?: string; buyer_name?: string; seller_name?: string }

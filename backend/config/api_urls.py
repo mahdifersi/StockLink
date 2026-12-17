@@ -9,6 +9,7 @@ from apps.messaging import views as msg
 from apps.orders import views as ord_
 from apps.organizations import admin_views as orgadm
 from apps.organizations import views as org
+from apps.pricing import views as promo
 from apps.reporting import views as rep
 from apps.subscriptions import views as sub
 
@@ -60,6 +61,7 @@ urlpatterns = [
     path("cart", chk.CartView.as_view()),
     path("cart/lines/<uuid:offer_id>", chk.CartLineView.as_view()),
     path("checkout/quote", chk.QuoteView.as_view()),
+    path("checkout/promo-preview", chk.PromoPreviewView.as_view()),
     path("checkout/confirm", chk.ConfirmView.as_view()),
     path("checkout/confirmations/<str:key>", chk.ConfirmationLookupView.as_view()),
     # Orders
@@ -86,6 +88,8 @@ urlpatterns = [
     # Seller
     path("seller/dashboard", rep.SellerDashboardView.as_view()),
     path("seller/offers", cat.SellerOffersView.as_view()),
+    path("seller/promo-codes", promo.SellerPromoCodesView.as_view()),
+    path("seller/promo-codes/<uuid:promo_id>", promo.SellerPromoCodeDetailView.as_view()),
     path("seller/offers/export.csv", imp.OfferExportView.as_view()),
     path("seller/offers/<uuid:offer_id>", cat.SellerOfferDetailView.as_view()),
     path("seller/offers/<uuid:offer_id>/archive", cat.SellerOfferArchiveView.as_view()),

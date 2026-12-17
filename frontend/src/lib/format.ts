@@ -23,6 +23,14 @@ export function parseTND(input: string): number | null {
   return Number(m[1]) * 1000 + Number((m[2] ?? "").padEnd(3, "0"));
 }
 
+/** "10" or "12,5" → basis points (1000, 1250); null when invalid or out of 0.01–90 %. */
+export function parsePercent(input: string): number | null {
+  const m = input.trim().replace(",", ".").match(/^(\d{1,2})(?:\.(\d{1,2}))?$/);
+  if (!m) return null;
+  const bp = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
+  return bp >= 1 && bp <= 9000 ? bp : null;
+}
+
 const TZ = "Africa/Tunis";
 
 export function formatDateTime(iso: string | null | undefined, lang: string): string {

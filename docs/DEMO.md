@@ -42,6 +42,7 @@ Fichiers d'import prêts à l'emploi (grossiste A) : [demo/catalogue-valide.csv]
 
 - **Import** (grossiste A) : Offres → Importer → `catalogue-avec-erreurs.csv` : aperçu ligne par ligne, rien n'est appliqué ; puis `catalogue-valide.csv` : créations/mises à jour, confirmer.
 - **Droits** : se connecter en `commercial-a@example.test` → pas de bouton de modification de prix ni de déclaration de règlement ; le serveur répond 403 même via l'API (T02).
+- **Code promo** : le détaillant saisit `BIENVENUE10` dans le groupe du grossiste A du panier (10 %, dès 100,000 TND, une fois par détaillant) : remise visible au panier, au récapitulatif, sur la commande et le bon de commande PDF. Le grossiste A gère ses codes dans Réglages → Codes promo.
 - **Abonnement expiré** : les offres du grossiste C n'apparaissent pas dans le catalogue ; ses commandes en cours restent traitables.
 - **Administration** : `admin@example.test` → Validations → dossier « Épicerie Sakiet » en attente avec justificatif PDF ; motif public vs note interne.
 

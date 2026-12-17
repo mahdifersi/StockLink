@@ -31,6 +31,9 @@ def test_seed_demo_contents_and_rerun(capsys):
     assert sum(1 for n in comparable.values() if n >= 2) >= 10
     for seller in Organization.objects.filter(kind="WHOLESALER"):
         assert reconcile(seller) == []
+    from apps.pricing.models import PromoCode
+
+    assert PromoCode.objects.filter(seller__business_id="DEMO-W-A", code="BIENVENUE10", is_active=True).exists()
     # Contractual buyer order: 10 cartons at the tier price + 8,000 delivery = 233,000 TND
     o = Order.objects.get(status="SUBMITTED")
     assert (o.subtotal_millimes, o.fee_millimes, o.total_millimes) == (225000, 8000, 233000)

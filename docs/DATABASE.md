@@ -33,6 +33,9 @@ erDiagram
     SellerOffer ||--|| InventoryBalance : "stock"
     SellerOffer ||--o{ StockMovement : "journal immuable"
     Organization ||--o{ ImportBatch : ""
+    Organization ||--o{ PromoCode : "codes promo (grossiste)"
+    PromoCode ||--o{ PromoRedemption : "utilisations"
+    Order ||--o| PromoRedemption : ""
 
     User ||--o{ Cart : ""
     Cart ||--o{ CartLine : ""
@@ -62,6 +65,7 @@ erDiagram
 | organizations | `Organization`, `Membership`, `Invitation`, `Address`, `OrganizationDocument`, `DeliveryRule` | Entreprises (grossiste/détaillant), statut de validation, rôles et permissions, zones de livraison par gouvernorat/ville |
 | subscriptions | `Plan`, `Subscription`, `PlanRequest`, `SubscriptionReceipt` | Offres d'abonnement configurables (limites, fonctionnalités), périodes, demandes de changement |
 | catalog | `Category`, `Brand`, `Product`, `SellerOffer`, `PriceTier`, `Favorite`, `FollowedSeller`, `ImportBatch` | Référentiel produits validé par la plateforme, offres vendeurs (lot, minimum, pas, paliers), imports en deux temps |
+| pricing | `PromoCode`, `PromoRedemption` | Codes promo des grossistes (pourcentage ou montant, période, minimum, plafonds global et par détaillant) ; une utilisation par commande, libérée si la commande est refusée, annulée ou expirée |
 | inventory | `InventoryBalance`, `StockMovement` | Stock physique/réservé par offre ; chaque mutation est un mouvement immuable à `event_key` unique |
 | checkout | `Cart`, `CartLine`, `CheckoutQuote`, `IdempotencyRecord`, `CheckoutGroup` | Panier par utilisateur et entreprise, devis serveur à durée limitée, idempotence de la validation |
 | orders | `Order`, `OrderItem`, `OrderEvent`, `PaymentEvent`, `Incident*`, `ReturnReceipt` | Commandes par grossiste avec prix figés, machine d'états, paiements déclarés, litiges et retours |
@@ -80,12 +84,15 @@ erDiagram
 | clé d'idempotence unique par entreprise | `IdempotencyRecord` | Double clic / réponse perdue sans doublon (T08, T09) |
 | `client_import_id` unique par grossiste | `ImportBatch` | Rejeu d'un import sans effet double |
 | Triggers `*_immutable` (UPDATE/DELETE interdits) | `AuditLog`, `StockMovement`, `OrderEvent`, `PaymentEvent`, `ReturnReceipt` | Historique non modifiable, même par SQL direct (migration `common/0001`) |
+| `total = subtotal − discount + fee`, `0 ≤ discount ≤ subtotal` | `Order` (CHECK) | Totaux cohérents même en cas d'écriture directe |
+| `uniq_seller_promo_code`, valeur cohérente avec le type (1–9 000 pb ou montant > 0) | `PromoCode` | Pas de doublon, pas de remise aberrante |
 | Index GIN trigramme | `SellerOffer.sku` | Recherche par fragment de SKU |
 
 ## Verrouillage et concurrence
 
 - Validation du panier : `SELECT … FOR UPDATE` sur les `InventoryBalance` **triés par `offer_id`** (ordre global, pas d'interblocage), dans une transaction unique pour toutes les commandes du devis (T05–T07).
 - Transitions de commande : verrou sur `Order` puis sur les soldes triés (même ordre partout) — `apps/orders/services.transition`.
+- Codes promo : verrou des `PromoCode` utilisés (triés par id) entre le panier et les soldes, puis recomptage des utilisations : le dernier usage d'un code plafonné ne peut pas être pris deux fois.
 - Ajustements de stock manuels : verrou optimiste par `version` (`VERSION_CONFLICT` si la version attendue a changé).
 - Les tests de concurrence ouvrent de vraies connexions PostgreSQL distinctes synchronisées par barrière (`tests/helpers.run_concurrently`).
 

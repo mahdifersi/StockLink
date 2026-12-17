@@ -674,6 +674,27 @@ paths:
           description: Résultat enregistré
         '404':
           description: Aucun effet
+  /api/v1/checkout/promo-preview:
+    post:
+      operationId: checkout_promo_preview_create
+      description: Validates a wholesaler promo code against the current cart (the
+        quote re-checks it).
+      tags:
+      - checkout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromoPreviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromoPreviewRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Remise calculée
   /api/v1/checkout/quote:
     post:
       operationId: checkout_quote_create
@@ -2210,6 +2231,85 @@ paths:
       responses:
         '201':
           description: Référence soumise
+  /api/v1/seller/promo-codes:
+    get:
+      operationId: seller_promo_codes_list
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: active | inactive | all
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Codes promo du grossiste
+    post:
+      operationId: seller_promo_codes_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromoCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromoCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Code créé
+  /api/v1/seller/promo-codes/{promo_id}:
+    get:
+      operationId: seller_promo_codes_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: promo_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Code promo
+    patch:
+      operationId: seller_promo_codes_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: promo_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoUpdateRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Code modifié
   /api/v1/seller/subscription:
     get:
       operationId: seller_subscription_retrieve
@@ -3120,6 +3220,44 @@ components:
           maxLength: 80
         preferred_language:
           $ref: '#/components/schemas/LanguageEnum'
+    PatchedPromoUpdateRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 200
+        percent_bp:
+          type: integer
+          maximum: 9000
+          minimum: 1
+          nullable: true
+        amount_millimes:
+          type: integer
+          minimum: 1
+          nullable: true
+        min_subtotal_millimes:
+          type: integer
+          minimum: 0
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        max_uses:
+          type: integer
+          minimum: 1
+          nullable: true
+        max_uses_per_buyer:
+          type: integer
+          minimum: 1
+          nullable: true
+        is_active:
+          type: boolean
+        expected_version:
+          type: integer
     PatchedRegistrationUpdateRequest:
       type: object
       properties:
@@ -3359,6 +3497,72 @@ components:
       required:
       - category
       - name_fr
+    PromoCreateKindEnum:
+      enum:
+      - PERCENT
+      - AMOUNT
+      type: string
+      description: |-
+        * `PERCENT` - Percent
+        * `AMOUNT` - Amount
+    PromoCreateRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          maxLength: 200
+        percent_bp:
+          type: integer
+          maximum: 9000
+          minimum: 1
+          nullable: true
+        amount_millimes:
+          type: integer
+          minimum: 1
+          nullable: true
+        min_subtotal_millimes:
+          type: integer
+          minimum: 0
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+        ends_at:
+          type: string
+          format: date-time
+          nullable: true
+        max_uses:
+          type: integer
+          minimum: 1
+          nullable: true
+        max_uses_per_buyer:
+          type: integer
+          minimum: 1
+          nullable: true
+        is_active:
+          type: boolean
+        code:
+          type: string
+          minLength: 1
+          maxLength: 40
+        kind:
+          $ref: '#/components/schemas/PromoCreateKindEnum'
+      required:
+      - code
+      - kind
+    PromoPreviewRequest:
+      type: object
+      properties:
+        seller_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+          maxLength: 40
+      required:
+      - code
+      - seller_id
     QuoteGroupMethodEnum:
       enum:
       - DELIVERY
@@ -3379,6 +3583,9 @@ components:
           type: string
           format: uuid
           nullable: true
+        promo_code:
+          type: string
+          maxLength: 40
       required:
       - method
       - seller_id

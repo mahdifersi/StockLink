@@ -16,6 +16,12 @@ class QuoteGroupSerializer(serializers.Serializer):
     seller_id = serializers.UUIDField()
     method = serializers.ChoiceField(choices=["DELIVERY", "PICKUP"])
     address_id = serializers.UUIDField(required=False, allow_null=True)
+    promo_code = serializers.CharField(required=False, allow_blank=True, max_length=40)
+
+
+class PromoPreviewSerializer(serializers.Serializer):
+    seller_id = serializers.UUIDField()
+    code = serializers.CharField(max_length=40)
 
 
 class QuoteRequestSerializer(serializers.Serializer):
@@ -139,3 +145,21 @@ class ConfirmationLookupView(OrgAPIView):
         if not rec or rec.user_id != request.user.id:
             raise not_found("Aucune validation enregistrée pour cette clé.")
         return Response({**rec.response_body, "replayed": True})
+
+
+class PromoPreviewView(OrgAPIView):
+    """Validates a wholesaler promo code against the current cart (the quote re-checks it)."""
+
+    @extend_schema(
+        request=PromoPreviewSerializer, responses={200: OpenApiResponse(description="Remise calculée")}
+    )
+    def post(self, request):
+        ctx = buyer(self)
+        ctx.require("buy.order")
+        s = PromoPreviewSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        return Response(
+            services.promo_preview(
+                request.user, ctx.organization, s.validated_data["seller_id"], s.validated_data["code"]
+            )
+        )

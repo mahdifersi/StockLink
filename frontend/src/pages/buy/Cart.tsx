@@ -1,18 +1,18 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 
 import { api, ApiError, newKey } from "@/api/client";
-import type { Address, CartGroup, Quote } from "@/api/types";
+import type { Address, CartGroup, PromoPreview, Quote } from "@/api/types";
 import { QuantityStepper } from "@/components/QuantityStepper";
-import { Alert, Badge, Button, Card, EmptyState, ErrorText, Money, PageHeader, QueryState, Select } from "@/components/ui";
+import { Alert, Badge, Button, Card, EmptyState, ErrorText, Input, Money, PageHeader, QueryState, Select } from "@/components/ui";
 import { productName } from "@/lib/format";
 
 import { useCart, useRemoveLine, useSetLine } from "./cartApi";
 import { packLabel } from "./OfferCard";
 
-interface Choice { selected: boolean; method: "DELIVERY" | "PICKUP" }
+interface Choice { selected: boolean; method: "DELIVERY" | "PICKUP"; promoCode?: string }
 const STORE = "stocklink.cart.choices";
 
 export function CartPage() {
@@ -37,7 +37,20 @@ export function CartPage() {
   const [error, setError] = useState<unknown>(null);
   const [quoting, setQuoting] = useState(false);
   const selected = groups.filter((g) => choiceFor(g).selected);
-  const perGroup = computeGroupTotals(groups, choiceFor);
+  // Promo codes are checked by the server against the current goods subtotal (re-checked in the quote).
+  const promoQueries = useQueries({
+    queries: groups.map((g) => {
+      const code = choiceFor(g).promoCode ?? "";
+      return {
+        queryKey: ["promo-preview", g.seller.id, code, g.subtotal_millimes],
+        queryFn: () => api.post<PromoPreview>("/api/v1/checkout/promo-preview", { seller_id: g.seller.id, code }),
+        enabled: code !== "",
+        staleTime: 30_000,
+      };
+    }),
+  });
+  const promos: Record<string, PromoPreview | undefined> = Object.fromEntries(groups.map((g, i) => [g.seller.id, choiceFor(g).promoCode ? promoQueries[i]?.data : undefined]));
+  const perGroup = computeGroupTotals(groups, choiceFor, promos);
   const selectedTotal = selected.reduce((s, g) => s + (perGroup[g.seller.id]?.total ?? 0), 0);
   const canQuote = selected.length > 0 && selected.every((g) => perGroup[g.seller.id]?.ok);
   const review = async () => {
@@ -45,7 +58,7 @@ export function CartPage() {
     setQuoting(true);
     try {
       const quote = await api.post<Quote>("/api/v1/checkout/quote", {
-        groups: selected.map((g) => { const c = choiceFor(g); return { seller_id: g.seller.id, method: c.method, address_id: c.method === "DELIVERY" ? activeAddress?.id ?? null : null }; }),
+        groups: selected.map((g) => { const c = choiceFor(g); return { seller_id: g.seller.id, method: c.method, address_id: c.method === "DELIVERY" ? activeAddress?.id ?? null : null, ...(c.promoCode ? { promo_code: c.promoCode } : {}) }; }),
       });
       // A fresh idempotency key per reviewed quote; kept for retries of this same confirmation.
       sessionStorage.setItem("stocklink.checkout", JSON.stringify({ quote, key: newKey() }));
@@ -71,7 +84,7 @@ export function CartPage() {
               ) : <Link className="text-sm text-petrol underline" to="/buy/account">{t("cart.add_address")}</Link>}
             </Card>
             {groups.map((g) => (
-              <GroupCard key={g.seller.id} group={g} choice={choiceFor(g)} totals={perGroup[g.seller.id]} address={activeAddress}
+              <GroupCard key={g.seller.id} group={g} choice={choiceFor(g)} totals={perGroup[g.seller.id]} address={activeAddress} promo={promos[g.seller.id]}
                 onChange={(p) => setChoice(g.seller.id, p, g)} />
             ))}
           </div>
@@ -95,18 +108,21 @@ function QuoteError({ error }: { error: unknown }) {
   return <div className="mb-2"><Alert tone="danger" title={t(`codes.${e.code}`, { defaultValue: e.message })}>{e.message}</Alert></div>;
 }
 
-interface GroupTotal { subtotal: number; fee: number | null; total: number; missing: number; ok: boolean; error: string | null; lead: number | null; freeMissing: number | null }
+interface GroupTotal { subtotal: number; discount: number; fee: number | null; total: number; missing: number; ok: boolean; error: string | null; lead: number | null; freeMissing: number | null }
 
 /** Client mirror of server totals for the chosen method; the server re-checks everything in the quote. */
-function computeGroupTotals(groups: CartGroup[], choiceFor: (g: CartGroup) => Choice) {
+function computeGroupTotals(groups: CartGroup[], choiceFor: (g: CartGroup) => Choice, promos: Record<string, PromoPreview | undefined>) {
   {
     const out: Record<string, GroupTotal> = {};
     for (const g of groups) {
       const c = choiceFor(g);
       const opt = g.options[c.method];
       const lineProblems = g.lines.some((l) => l.problems.length > 0);
+      const promo = promos[g.seller.id];
+      const promoError = c.promoCode ? (promo ? promo.error : "PROMO_CHECKING") : null;
+      const discount = promo && !promo.error ? promo.discount_millimes : 0;
       if (!opt.available) {
-        out[g.seller.id] = { subtotal: g.subtotal_millimes, fee: null, total: g.subtotal_millimes, missing: 0, ok: false, error: opt.error ?? null, lead: null, freeMissing: null };
+        out[g.seller.id] = { subtotal: g.subtotal_millimes, discount, fee: null, total: g.subtotal_millimes - discount, missing: 0, ok: false, error: opt.error ?? null, lead: null, freeMissing: null };
         continue;
       }
       const min = opt.min_order_millimes ?? 0;
@@ -114,8 +130,8 @@ function computeGroupTotals(groups: CartGroup[], choiceFor: (g: CartGroup) => Ch
       const fee = opt.fee_millimes ?? 0;
       const free = opt.free_threshold_millimes ?? null;
       out[g.seller.id] = {
-        subtotal: g.subtotal_millimes, fee, total: g.subtotal_millimes + fee, missing, lead: opt.lead_time_days ?? null,
-        ok: missing === 0 && !lineProblems, error: lineProblems ? "LINE_PROBLEMS" : missing ? "BELOW_SELLER_MINIMUM" : null,
+        subtotal: g.subtotal_millimes, discount, fee, total: g.subtotal_millimes - discount + fee, missing, lead: opt.lead_time_days ?? null,
+        ok: missing === 0 && !lineProblems && !promoError, error: lineProblems ? "LINE_PROBLEMS" : missing ? "BELOW_SELLER_MINIMUM" : promoError,
         freeMissing: c.method === "DELIVERY" && free !== null && g.subtotal_millimes < free ? free - g.subtotal_millimes : null,
       };
     }
@@ -123,7 +139,7 @@ function computeGroupTotals(groups: CartGroup[], choiceFor: (g: CartGroup) => Ch
   }
 }
 
-function GroupCard({ group: g, choice, totals, address, onChange }: { group: CartGroup; choice: Choice; totals?: GroupTotal; address?: Address; onChange: (p: Partial<Choice>) => void }) {
+function GroupCard({ group: g, choice, totals, address, promo, onChange }: { group: CartGroup; choice: Choice; totals?: GroupTotal; address?: Address; promo?: PromoPreview; onChange: (p: Partial<Choice>) => void }) {
   const { t, i18n } = useTranslation();
   const setLine = useSetLine();
   const remove = useRemoveLine();
@@ -185,13 +201,43 @@ function GroupCard({ group: g, choice, totals, address, onChange }: { group: Car
             </div>
           )}
           {totals?.freeMissing ? <p className="text-xs text-navy-500">{t("cart.free_delivery_in")} <Money value={totals.freeMissing} /></p> : null}
+          <PromoField sellerName={g.seller.name} code={choice.promoCode} promo={promo} onApply={(code) => onChange({ promoCode: code || undefined })} />
           <dl className="grid grid-cols-2 gap-1 text-sm">
             <dt className="text-navy-500">{t("cart.subtotal")}</dt><dd className="text-end"><Money value={g.subtotal_millimes} /></dd>
+            {totals && totals.discount > 0 && <><dt className="text-ok">{t("promo.discount_line", { code: choice.promoCode })}</dt><dd className="text-end text-ok">−<Money value={totals.discount} /></dd></>}
             <dt className="text-navy-500">{t("cart.fee")}</dt><dd className="text-end"><Money value={totals?.fee} /></dd>
             <dt className="font-semibold text-navy">{t("cart.group_total")}</dt><dd className="text-end"><Money value={totals?.total} strong /></dd>
           </dl>
         </div>
       </details>
     </Card>
+  );
+}
+
+function PromoField({ sellerName, code, promo, onApply }: { sellerName: string; code?: string; promo?: PromoPreview; onApply: (code: string) => void }) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState("");
+  const id = `promo-${sellerName.replace(/\W+/g, "-")}`;
+  if (code) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-navy-100 p-2 text-sm">
+        <span>
+          {t("promo.applied")} <bdi className="font-mono font-semibold">{code}</bdi>
+          {promo && !promo.error && promo.description ? <span className="text-navy-500"> — {promo.description}</span> : null}
+          {!promo && <span className="text-navy-500"> · {t("common.loading")}</span>}
+        </span>
+        <Button variant="ghost" onClick={() => onApply("")} aria-label={t("promo.remove_for", { name: sellerName })}>{t("cart.remove")}</Button>
+        {promo?.error && <p role="alert" className="w-full text-xs font-medium text-danger">⚠ {t(`codes.${promo.error}`, { ...promo.details, defaultValue: promo.error })}{promo.details.missing_millimes ? <> (<Money value={Number(promo.details.missing_millimes)} />)</> : null}</p>}
+      </div>
+    );
+  }
+  return (
+    <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (draft.trim()) onApply(draft.trim().toUpperCase()); }}>
+      <div className="flex flex-1 flex-col gap-1">
+        <label htmlFor={id} className="text-sm font-semibold text-navy">{t("promo.label")}</label>
+        <Input id={id} dir="ltr" autoCapitalize="characters" autoComplete="off" maxLength={32} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={t("promo.placeholder")} />
+      </div>
+      <Button type="submit" variant="secondary" disabled={!draft.trim()}>{t("promo.apply")}</Button>
+    </form>
   );
 }

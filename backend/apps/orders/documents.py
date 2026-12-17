@@ -185,6 +185,11 @@ def build(order, kind):
         totals = Table(
             [
                 ["Marchandises", format_tnd(order.subtotal_millimes)],
+                *(
+                    [[f"Remise ({order.promo_code})", "-" + format_tnd(order.discount_millimes)]]
+                    if order.discount_millimes
+                    else []
+                ),
                 [
                     "Frais de livraison" if order.method == "DELIVERY" else "Retrait",
                     format_tnd(order.fee_millimes),

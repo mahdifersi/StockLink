@@ -57,6 +57,9 @@ class Order(models.Model):
     lead_time_days = models.PositiveSmallIntegerField(default=1)
     subtotal_millimes = models.BigIntegerField()
     fee_millimes = models.BigIntegerField()
+    # Wholesaler promo code applied to the goods (frozen at checkout); total = subtotal - discount + fee.
+    promo_code = models.CharField(max_length=32, blank=True)
+    discount_millimes = models.BigIntegerField(default=0)
     total_millimes = models.BigIntegerField()
     accept_deadline = models.DateTimeField()
     submitted_at = models.DateTimeField()
@@ -72,6 +75,18 @@ class Order(models.Model):
             models.UniqueConstraint(fields=["checkout_group", "seller"], name="uniq_order_group_seller"),
             models.CheckConstraint(
                 condition=Q(subtotal_millimes__gte=0) & Q(fee_millimes__gte=0), name="order_amounts_gte_0"
+            ),
+            models.CheckConstraint(
+                condition=Q(discount_millimes__gte=0) & Q(discount_millimes__lte=models.F("subtotal_millimes")),
+                name="order_discount_within_subtotal",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    total_millimes=models.F("subtotal_millimes")
+                    - models.F("discount_millimes")
+                    + models.F("fee_millimes")
+                ),
+                name="order_total_consistent",
             ),
         ]
         indexes = [
