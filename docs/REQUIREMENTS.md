@@ -131,4 +131,4 @@ Correspondance entre les sections de [StockLink-Claude-Code.md](../StockLink-Cla
 | Playwright : publication | ✅ | `publication.spec.ts` (import → validation plateforme → visible en catalogue) |
 | Performance p95 < 500 ms sur 10 000 offres | ✅ | p95 = 102 ms ([TESTING.md](TESTING.md#performance-de-la-recherche-catalogue)) |
 | README, Compose, commandes §17, sauvegarde + restauration testée, déploiement VPS documenté | ✅ | [README](../README.md), [DEPLOYMENT.md](DEPLOYMENT.md), `infra/*.sh` |
-| CI (lint, types, tests, migrations manquantes, schéma API) | 🟡 | `.github/workflows/ci.yml` écrit ; jamais exécuté (aucun push, à la demande de l'utilisateur) |
+| CI (lint, types, tests, migrations manquantes, schéma API) | ✅ | `.github/workflows/ci.yml` — [exécution verte](https://github.com/mahdifersi/StockLink/actions/runs/50144050033) |

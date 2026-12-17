@@ -10,7 +10,7 @@ Date : 2026-12-17. Méthode : relecture de [StockLink-Claude-Code.md](StockLink-
 | Recette T01–T28 | 28/28 automatisés ; tous passent (résultats ci-dessous) |
 | Parcours navigateur (Playwright) | Inscription → approbation, publication, achat multi-vendeurs → réception, mobile arabe, clavier, cloisonnement, disponibilité : tous passent |
 | Sécurité §13 | Conforme, second facteur administrateur inclus ; points juridiques à trancher |
-| Exploitation §17 | Compose, migrations au démarrage, santé, sauvegarde + restauration testées ; CI écrite mais jamais exécutée |
+| Exploitation §17 | Compose, migrations au démarrage, santé, sauvegarde + restauration testées ; CI GitHub Actions verte (backend, frontend, e2e) |
 | Prêt pour la production | **Non sans les actions de la section « Avant production »** (aucune n'est un développement manquant de la V1) |
 
 ## Résultats des contrôles (dernière exécution)
@@ -29,6 +29,7 @@ Date : 2026-12-17. Méthode : relecture de [StockLink-Claude-Code.md](StockLink-
 | Panne réelle PostgreSQL | `docker compose stop/start postgres` | 503 puis 200, bandeau affiché puis retiré |
 | Sauvegarde / restauration isolée | `sh infra/backup.sh` puis `sh infra/restore-test.sh` | sommes OK, `pg_restore` OK, volumes identiques, triggers présents |
 | Performance | `STOCKLINK_BENCH=1 pytest tests/test_bench.py` | p50 57 ms, **p95 102 ms**, max 173 ms (10 000 offres) |
+| CI GitHub Actions (commit `93ff389`) | [run 50144050033](https://github.com/mahdifersi/StockLink/actions/runs/50144050033) | backend, frontend et e2e réussis (1re exécution : schéma OpenAPI non déterministe, corrigé) |
 | Données de démonstration | `seed_demo` (2 passages) | 3 grossistes, 5 détaillants, 40 produits, 66 offres, 10 commandes ; relance sans doublon ; réconciliation stock 0 écart |
 
 ## Corrigé pendant l'audit
@@ -59,7 +60,6 @@ Date : 2026-12-17. Méthode : relecture de [StockLink-Claude-Code.md](StockLink-
 
 | Élément | Raison | Comment le vérifier |
 |---|---|---|
-| CI GitHub Actions | Dépôt non poussé (consigne de l'utilisateur) | Pousser une branche : `.github/workflows/ci.yml` |
 | Affichage aux largeurs 768 et 1440 px en arabe, lecteur d'écran | Contrôle automatique limité au mobile (360–412 px) arabe et au desktop français | Revue manuelle NVDA/VoiceOver + `npx playwright test` avec projets supplémentaires |
 | Audit d'accessibilité outillé (axe) | Non intégré | Ajouter `@axe-core/playwright` aux parcours existants |
 | Latence via proxy et sous charge | Mesure faite en processus (p95 102 ms) | `hey -z 60s -c 20 http://<hôte>/api/v1/offers?q=huile` avec cookie de session |
@@ -81,8 +81,7 @@ Aucune faille connue ouverte. Points à faire valider (non techniques) : durées
 
 ## Avant production
 
-1. Exécuter la CI sur le dépôt distant et corriger d'éventuels écarts d'environnement.
-2. Renseigner les variables de production ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)), relais SMTP, TLS, sauvegardes planifiées hors serveur.
-3. Enrôler les administrateurs (second facteur), synchroniser l'horloge (NTP).
-4. Faire les vérifications « non vérifiées » ci-dessus (accessibilité, charge, PDF arabe).
-5. Trancher les décisions métier et juridiques.
+1. Renseigner les variables de production ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)), relais SMTP, TLS, sauvegardes planifiées hors serveur.
+2. Enrôler les administrateurs (second facteur), synchroniser l'horloge (NTP).
+3. Faire les vérifications « non vérifiées » ci-dessus (accessibilité, charge, PDF arabe).
+4. Trancher les décisions métier et juridiques.

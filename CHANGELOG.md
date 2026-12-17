@@ -31,6 +31,7 @@ Première version candidate de la V1 (lots L0 à L7 de la spécification).
 - Identifiants mal formés dans les paramètres (`?seller=abc`, `offer_id: "abc"`…) : erreur 500 → `400 VALIDATION_ERROR`.
 - Réglage du second facteur lu à l'import du module (instantané) : les surcharges par environnement n'étaient pas toujours prises en compte.
 - Image backend : `ruff` ne pouvait pas écrire son cache (utilisateur non root).
+- CI : déclenchement sur `master` et schéma OpenAPI rendu déterministe (motifs de mouvement de stock ordonnés).
 - Contrôle de santé côté client : le corps de la réponse n'était jamais lu, laissant la requête ouverte.
 - Service d'outillage `frontend` : installation des dépendances au premier usage (clone neuf).
 - Connexion : l'application renvoyait vers la page de connexion juste après une connexion réussie (cache client vidé sans notifier les composants montés). Remplacé par `replaceSession` ; test de non-régression.

@@ -13,7 +13,7 @@ Dernière mise à jour : 2026-12-17. Source de vérité fonctionnelle : [StockLi
 ## État par lot
 | Lot | Contenu | État | Preuve |
 |---|---|---|---|
-| L0 | Socle, Compose, migrations, CI, santé | Fait | stack vérifiée, panne réelle de la base rejouée, `health.spec.ts` ; CI écrite non exécutée (pas de push) |
+| L0 | Socle, Compose, migrations, CI, santé | Fait | stack vérifiée, panne réelle de la base rejouée, `health.spec.ts`, CI GitHub Actions verte |
 | L1 | Inscription, approbation, sessions, équipes, FR/AR, accès | Fait | T01, T17, T24, T26, `registration.spec.ts`, second facteur administrateur |
 | L2 | Produits, offres, inventaire, zones, recherche | Fait | T13, T20, T23, T28, `publication.spec.ts`, p95 = 102 ms / 10 000 offres |
 | L3 | Panier, devis, validation concurrente | Fait | T04–T09, T12, T14, T25, T27 |
@@ -38,10 +38,10 @@ Dernière mise à jour : 2026-12-17. Source de vérité fonctionnelle : [StockLi
 | Panne réelle PostgreSQL | `docker compose stop/start postgres` | 503 puis 200, bandeau affiché puis retiré |
 | Sauvegarde / restauration isolée | `sh infra/backup.sh` puis `sh infra/restore-test.sh` | sommes OK, `pg_restore` OK, volumes identiques, triggers présents |
 | Performance | `STOCKLINK_BENCH=1 pytest tests/test_bench.py` | p50 57 ms, **p95 102 ms**, max 173 ms (10 000 offres) |
+| CI GitHub Actions | [run 50144050033](https://github.com/mahdifersi/StockLink/actions/runs/50144050033) | backend, frontend, e2e réussis |
 | Données de démonstration | `seed_demo` (2 passages) | 3 grossistes, 5 détaillants, 40 produits, 66 offres, 10 commandes ; relance sans doublon ; réconciliation stock 0 écart |
 
 ## Blocages connus
 - Node système v16 : outillage frontend exécuté via Docker (`docker compose run --rm frontend …`).
 - Le service PostgreSQL système du poste demande un mot de passe inconnu : cluster isolé dans `.localdb/` (ignoré par Git).
 - Le port 8080 du poste est occupé par un autre logiciel : stack locale publiée sur 8088 via `.env`.
-- CI non exécutée : le dépôt n'est pas poussé (l'utilisateur poussera lui-même).
