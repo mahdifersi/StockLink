@@ -1,0 +1,10 @@
+﻿sku;gtin;name_fr;name_ar;brand;category;pack_size;min_qty;step_qty;price_tnd;physical_stock;low_stock_threshold
+HUILE-12;06194000000017;Huile de tournesol 1 L;;Safia;huiles;6;2;2;24,000;180;10
+BAD SKU!;06194000100042;Produit avec SKU invalide;;;epicerie-seche;12;1;1;10,000;10;0
+A-DOUBLE;06194000100059;Ligne dupliquée;;;epicerie-seche;12;1;1;10,000;10;0
+A-DOUBLE;06194000100059;Ligne dupliquée;;;epicerie-seche;12;1;1;10,000;10;0
+A-PRIX;06194000100066;Prix ambigu;;;epicerie-seche;12;1;1;1.234,500;10;0
+A-STOCK;06194000100073;Stock négatif;;;epicerie-seche;12;1;1;12,000;-5;0
+A-CAT;06194000100080;Catégorie inconnue;;;fruits-exotiques;12;1;1;12,000;10;0
+A-GTIN;12AB;GTIN invalide;;;epicerie-seche;12;1;1;12,000;10;0
+A-PRECIS;06194000100097;Prix trop précis;;;epicerie-seche;12;1;1;12,0005;10;0

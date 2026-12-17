@@ -1,0 +1,7 @@
+﻿sku;gtin;name_fr;name_ar;brand;category;pack_size;min_qty;step_qty;price_tnd;physical_stock;low_stock_threshold
+HUILE-12;06194000000017;Huile de tournesol 1 L;زيت دوار الشمس 1 لتر;Safia;huiles;12;2;2;24,000;180;10
+A-000123;06194000000123;Riz long grain 1 kg;أرز طويل الحبة 1 كغ;Riz d'Or;epicerie-seche;10;2;1;31,500;150;10
+A-000215;06194000000215;Spaghetti 500 g;سباغيتي 500 غ;Randa;pates-semoule;20;2;1;21,000;220;15
+A-HARISSA-24;06194000100011;Harissa 380 g;هريسة 380 غ;Le Phare du Cap Bon;epicerie-seche;24;1;1;57,600;80;10
+A-THON-48;06194000100028;Thon à l'huile 160 g;تن بالزيت 160 غ;Sidi Daoud;epicerie-seche;48;1;1;182,400;40;5
+A-BISCUIT-30;06194000100035;Biscuits secs 100 g;بسكويت 100 غ;Saïda;epicerie-seche;30;2;2;15,000;120;10

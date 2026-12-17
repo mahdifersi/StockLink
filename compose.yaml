@@ -1,0 +1,101 @@
+# StockLink — local / staging stack (from the repository root):
+#   cp .env.example .env            # then replace every "change-me"
+#   docker compose up -d --build
+#   docker compose run --rm backend python manage.py seed_demo
+# App: http://localhost:8080 (HTTP_PORT)   Captured emails (Mailpit): http://localhost:8025
+name: stocklink
+
+x-backend: &backend
+  build:
+    context: ./backend
+    args: { INSTALL_DEV: "${INSTALL_DEV:-1}" }  # pytest/ruff available via "docker compose run --rm backend pytest"
+  image: stocklink-backend:local
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    EMAIL_HOST: mailpit
+    EMAIL_PORT: "1025"
+  volumes:
+    - media:/data/media
+    - private_media:/data/private_media
+  depends_on:
+    postgres: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # API: applies pending migrations at start (never resets), then gunicorn. Health: /api/v1/health/{live,ready}
+  backend:
+    <<: *backend
+    command: ["web"]
+
+  # Periodic jobs: order expiry, subscriptions, outbox, emails (safe to restart).
+  scheduler:
+    <<: *backend
+    command: ["scheduler"]
+    healthcheck:  # the loop touches this file every SCHEDULER_INTERVAL seconds
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(0 if time.time()-os.path.getmtime('/tmp/stocklink-scheduler.heartbeat')<180 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    depends_on:
+      backend: { condition: service_healthy }  # migrations are applied by backend first
+
+  # nginx: built SPA + /api proxy + public media. The only published application port.
+  proxy:
+    build: { context: ./frontend }
+    image: stocklink-proxy:local
+    restart: unless-stopped
+    ports: ["${HTTP_PORT:-8080}:8080"]
+    volumes:
+      - media:/data/media:ro
+    depends_on:
+      backend: { condition: service_healthy }
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    restart: unless-stopped
+    ports: ["${MAILPIT_PORT:-8025}:8025"]
+
+  # Frontend tooling (not started by "up"): docker compose run --rm frontend npm run check
+  frontend:
+    profiles: ["tools"]
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - ./docs:/docs:ro
+    # Clean clone: dependencies are installed on first use, then any npm command runs as given.
+    entrypoint: ["sh", "-c", "[ -d node_modules ] || npm ci --no-audit --no-fund; exec \"$$@\"", "--"]
+    command: ["npm", "run", "check"]
+
+  # End-to-end tests against the running stack: docker compose run --rm e2e npm run test:e2e
+  e2e:
+    profiles: ["e2e"]
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    working_dir: /e2e
+    environment:
+      E2E_BASE_URL: http://proxy:8080
+      E2E_MAILPIT_URL: http://mailpit:8025
+    volumes: ["./tests/e2e:/e2e"]
+    command: ["npm", "run", "test:e2e"]
+    depends_on:
+      proxy: { condition: service_started }
+
+volumes:
+  pgdata:
+  media:
+  private_media:

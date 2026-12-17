@@ -1,0 +1,15 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["**/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DJ"]
+ignore = ["E501", "DJ001", "DJ008", "B904"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings"
+python_files = ["test_*.py"]
+addopts = "-q --reuse-db -p no:cacheprovider"
+markers = ["concurrency: tests using real concurrent PostgreSQL connections"]
+filterwarnings = ["ignore:No directory at:UserWarning"]

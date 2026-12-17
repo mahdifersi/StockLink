@@ -1,0 +1,3545 @@
+openapi: 3.0.3
+info:
+  title: StockLink API
+  version: 1.0.0
+  description: API B2B grossistes / détaillants. Montants en millimes entiers (*_millimes),
+    horodatages ISO 8601 UTC.
+paths:
+  /api/v1/admin/audit-logs:
+    get:
+      operationId: admin_audit_logs_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Journal d'audit
+  /api/v1/admin/categories:
+    get:
+      operationId: admin_categories_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+    post:
+      operationId: admin_categories_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/admin/categories/{category_id}:
+    patch:
+      operationId: admin_categories_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/admin/dashboard:
+    get:
+      operationId: admin_dashboard_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: organization
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Administration
+  /api/v1/admin/emails:
+    get:
+      operationId: admin_emails_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Journal des emails
+    post:
+      operationId: admin_emails_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Relance
+  /api/v1/admin/orders:
+    get:
+      operationId: admin_orders_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Commandes
+  /api/v1/admin/orders/{order_id}/delivery-failed:
+    post:
+      operationId: admin_orders_delivery_failed_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Commande
+  /api/v1/admin/organizations:
+    get:
+      operationId: admin_organizations_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Entreprises
+  /api/v1/admin/organizations/{org_id}:
+    get:
+      operationId: admin_organizations_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Entreprise
+  /api/v1/admin/organizations/{org_id}/renew:
+    post:
+      operationId: admin_organizations_renew_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Période créée
+  /api/v1/admin/organizations/{org_id}/review:
+    post:
+      operationId: admin_organizations_review_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: org_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Décision auditée
+  /api/v1/admin/plan-requests:
+    get:
+      operationId: admin_plan_requests_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Demandes
+  /api/v1/admin/plan-requests/{request_id}/decision:
+    post:
+      operationId: admin_plan_requests_decision_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Décision
+  /api/v1/admin/plans:
+    get:
+      operationId: admin_plans_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+          description: ''
+    post:
+      operationId: admin_plans_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/v1/admin/plans/{plan_id}:
+    patch:
+      operationId: admin_plans_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: plan_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPlanRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPlanRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/v1/admin/products:
+    get:
+      operationId: admin_products_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Références
+  /api/v1/admin/products/{product_id}/review:
+    post:
+      operationId: admin_products_review_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Référence
+  /api/v1/admin/subscriptions:
+    get:
+      operationId: admin_subscriptions_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - admin
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Abonnements
+  /api/v1/auth/change-password:
+    post:
+      operationId: auth_change_password_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/csrf:
+    get:
+      operationId: auth_csrf_retrieve
+      tags:
+      - auth
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Pose le cookie csrftoken
+  /api/v1/auth/login:
+    post:
+      operationId: auth_login_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
+  /api/v1/auth/logout:
+    post:
+      operationId: auth_logout_create
+      tags:
+      - auth
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/v1/auth/otp/setup:
+    post:
+      operationId: auth_otp_setup_create
+      description: 'Platform administrators: get the TOTP secret to register in an
+        authenticator app.'
+      tags:
+      - auth
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: auth_otp_verify_create
+      description: 'Platform administrators: confirm a TOTP code (first code confirms
+        the enrolment).'
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpCodeRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
+  /api/v1/auth/password-reset:
+    post:
+      operationId: auth_password_reset_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '202':
+          description: No response body
+  /api/v1/auth/password-reset/confirm:
+    post:
+      operationId: auth_password_reset_confirm_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/v1/auth/register:
+    post:
+      operationId: auth_register_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '201':
+          description: Contexte utilisateur (voir GET /me)
+  /api/v1/auth/resend-verification:
+    post:
+      operationId: auth_resend_verification_create
+      tags:
+      - auth
+      security:
+      - sessionCookie: []
+      responses:
+        '202':
+          description: No response body
+  /api/v1/auth/verify-email:
+    post:
+      operationId: auth_verify_email_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Email vérifié
+  /api/v1/buy/dashboard:
+    get:
+      operationId: buy_dashboard_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - buy
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Accueil détaillant
+  /api/v1/cart:
+    get:
+      operationId: cart_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: address_id
+        schema:
+          type: string
+      tags:
+      - cart
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Panier recalculé
+  /api/v1/cart/lines/{offer_id}:
+    put:
+      operationId: cart_lines_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartLineRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CartLineRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Panier recalculé
+    delete:
+      operationId: cart_lines_destroy
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - cart
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Panier recalculé
+  /api/v1/checkout/confirm:
+    post:
+      operationId: checkout_confirm_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        required: true
+      tags:
+      - checkout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Commandes créées
+        '409':
+          description: Conflit
+  /api/v1/checkout/confirmations/{key}:
+    get:
+      operationId: checkout_confirmations_retrieve
+      description: 'After a lost response or an expired session: check the outcome
+        before any new attempt (T27).'
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - checkout
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Résultat enregistré
+        '404':
+          description: Aucun effet
+  /api/v1/checkout/quote:
+    post:
+      operationId: checkout_quote_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - checkout
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/QuoteRequestRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Devis 15 min
+  /api/v1/favorites:
+    get:
+      operationId: favorites_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - favorites
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Favoris
+    post:
+      operationId: favorites_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - favorites
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: No response body
+  /api/v1/favorites/{offer_id}:
+    delete:
+      operationId: favorites_destroy
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - favorites
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/incidents:
+    get:
+      operationId: incidents_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - incidents
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Incidents
+  /api/v1/incidents/{incident_id}:
+    get:
+      operationId: incidents_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: incident_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - incidents
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Incident
+    post:
+      operationId: incidents_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: incident_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - incidents
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Incident
+  /api/v1/incidents/{incident_id}/attachments:
+    post:
+      operationId: incidents_attachments_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: incident_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - incidents
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Pièce jointe
+  /api/v1/incidents/{incident_id}/attachments/{attachment_id}:
+    get:
+      operationId: incidents_attachments_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: attachment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: incident_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - incidents
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Fichier
+  /api/v1/incidents/{incident_id}/messages:
+    post:
+      operationId: incidents_messages_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: incident_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - incidents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Message
+  /api/v1/invitations/accept:
+    post:
+      operationId: invitations_accept_create
+      tags:
+      - invitations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcceptInvitationRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Contexte
+  /api/v1/invitations/lookup:
+    get:
+      operationId: invitations_lookup_retrieve
+      tags:
+      - invitations
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Invitation
+  /api/v1/me:
+    get:
+      operationId: me_retrieve
+      tags:
+      - me
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
+    patch:
+      operationId: me_partial_update
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdateRequest'
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
+  /api/v1/me/active-organization:
+    post:
+      operationId: me_active_organization_create
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActiveOrgRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActiveOrgRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Contexte utilisateur (voir GET /me)
+  /api/v1/notifications:
+    get:
+      operationId: notifications_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - notifications
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Notifications
+  /api/v1/notifications/{notification_id}/read:
+    post:
+      operationId: notifications_read_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - notifications
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/notifications/read-all:
+    post:
+      operationId: notifications_read_all_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - notifications
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/offers:
+    get:
+      operationId: offers_list
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: available
+        schema:
+          type: string
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: governorate
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: pieces_per_unit
+        schema:
+          type: integer
+      - in: query
+        name: price_max
+        schema:
+          type: integer
+      - in: query
+        name: price_min
+        schema:
+          type: integer
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: seller
+        schema:
+          type: string
+      - in: query
+        name: sort
+        schema:
+          type: string
+      tags:
+      - offers
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Offres paginées
+  /api/v1/offers/{offer_id}:
+    get:
+      operationId: offers_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - offers
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Offre
+  /api/v1/orders:
+    get:
+      operationId: orders_list
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: payment_status
+        schema:
+          type: string
+      - in: query
+        name: q
+        schema:
+          type: string
+      - in: query
+        name: sort
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - orders
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Commandes paginées
+  /api/v1/orders/{order_id}:
+    get:
+      operationId: orders_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Commande
+  /api/v1/orders/{order_id}/documents/{kind}:
+    get:
+      operationId: orders_documents_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: PDF
+  /api/v1/orders/{order_id}/incidents:
+    post:
+      operationId: orders_incidents_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IncidentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IncidentRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Incident
+  /api/v1/orders/{order_id}/messages:
+    get:
+      operationId: orders_messages_retrieve
+      description: Private thread per order. Admin access requires an incident on
+        the order and is audited.
+      parameters:
+      - in: query
+        name: after
+        schema:
+          type: string
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Messages
+    post:
+      operationId: orders_messages_create
+      description: Private thread per order. Admin access requires an incident on
+        the order and is audited.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Message
+  /api/v1/orders/{order_id}/payments:
+    post:
+      operationId: orders_payments_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Événement déclaré
+  /api/v1/orders/{order_id}/reorder:
+    get:
+      operationId: orders_reorder_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Aperçu des écarts
+    post:
+      operationId: orders_reorder_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Panier préparé
+  /api/v1/orders/{order_id}/returns:
+    post:
+      operationId: orders_returns_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReturnRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Retour enregistré
+  /api/v1/orders/{order_id}/transitions:
+    post:
+      operationId: orders_transitions_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: order_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Commande
+  /api/v1/organization:
+    get:
+      operationId: organization_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+    patch:
+      operationId: organization_partial_update
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRegistrationUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRegistrationUpdateRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/v1/organization/addresses:
+    get:
+      operationId: organization_addresses_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+          description: ''
+    post:
+      operationId: organization_addresses_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+  /api/v1/organization/addresses/{address_id}:
+    patch:
+      operationId: organization_addresses_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddressRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+          description: ''
+    delete:
+      operationId: organization_addresses_destroy
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: address_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/organization/documents:
+    post:
+      operationId: organization_documents_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: No response body
+  /api/v1/organization/documents/{doc_id}/download:
+    get:
+      operationId: organization_documents_download_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: doc_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Fichier privé
+  /api/v1/organization/invitations:
+    post:
+      operationId: organization_invitations_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InviteRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+  /api/v1/organization/invitations/{invitation_id}/revoke:
+    post:
+      operationId: organization_invitations_revoke_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: invitation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invitation'
+          description: ''
+  /api/v1/organization/members:
+    get:
+      operationId: organization_members_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/organization/members/{membership_id}:
+    patch:
+      operationId: organization_members_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: membership_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/organization/members/{membership_id}/revoke:
+    post:
+      operationId: organization_members_revoke_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: membership_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/organization/shop:
+    patch:
+      operationId: organization_shop_partial_update
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedShopSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedShopSettingsRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/v1/organization/submit:
+    post:
+      operationId: organization_submit_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+          description: ''
+  /api/v1/organization/transfer-ownership:
+    post:
+      operationId: organization_transfer_ownership_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - organization
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Member'
+          description: ''
+  /api/v1/plans:
+    get:
+      operationId: plans_list
+      tags:
+      - plans
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/v1/products/{product_id}/offers:
+    get:
+      operationId: products_offers_retrieve
+      description: Compare offers of the same variant for a real need in pieces.
+      parameters:
+      - in: query
+        name: address_id
+        schema:
+          type: string
+      - in: query
+        name: method
+        schema:
+          type: string
+      - in: query
+        name: need_pieces
+        schema:
+          type: integer
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - products
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Comparaison
+  /api/v1/reference/categories:
+    get:
+      operationId: reference_categories_list
+      tags:
+      - reference
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/v1/reference/governorates:
+    get:
+      operationId: reference_governorates_retrieve
+      tags:
+      - reference
+      security:
+      - sessionCookie: []
+      - {}
+      responses:
+        '200':
+          description: Liste des gouvernorats
+  /api/v1/reports/metrics:
+    get:
+      operationId: reports_metrics_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - reports
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Indicateurs
+  /api/v1/reports/orders.csv:
+    get:
+      operationId: reports_orders.csv_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - reports
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: CSV
+  /api/v1/seller/dashboard:
+    get:
+      operationId: seller_dashboard_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: query
+        name: from
+        schema:
+          type: string
+      - in: query
+        name: to
+        schema:
+          type: string
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Tableau de bord vendeur
+  /api/v1/seller/delivery-rules:
+    get:
+      operationId: seller_delivery_rules_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DeliveryRule'
+          description: ''
+    post:
+      operationId: seller_delivery_rules_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryRuleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeliveryRuleRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryRule'
+          description: ''
+  /api/v1/seller/delivery-rules/{rule_id}:
+    patch:
+      operationId: seller_delivery_rules_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: rule_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDeliveryRuleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDeliveryRuleRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryRule'
+          description: ''
+    delete:
+      operationId: seller_delivery_rules_destroy
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: rule_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/seller/delivery-rules/preview:
+    get:
+      operationId: seller_delivery_rules_preview_retrieve
+      description: Fee preview for a test address and a goods subtotal.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Aperçu des frais
+  /api/v1/seller/imports:
+    get:
+      operationId: seller_imports_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Imports
+    post:
+      operationId: seller_imports_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                import_id:
+                  type: string
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Aperçu
+  /api/v1/seller/imports/{batch_id}:
+    get:
+      operationId: seller_imports_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: batch_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Aperçu
+  /api/v1/seller/imports/{batch_id}/confirm:
+    post:
+      operationId: seller_imports_confirm_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: batch_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Import appliqué
+  /api/v1/seller/imports/{batch_id}/errors.csv:
+    get:
+      operationId: seller_imports_errors.csv_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: batch_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: CSV des erreurs
+  /api/v1/seller/imports/template.{fmt}:
+    get:
+      operationId: seller_imports_template._retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: fmt
+        schema:
+          type: string
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Modèle CSV ou XLSX
+  /api/v1/seller/inventory:
+    get:
+      operationId: seller_inventory_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Soldes
+  /api/v1/seller/inventory/{offer_id}/adjustments:
+    post:
+      operationId: seller_inventory_adjustments_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdjustmentRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Mouvement et nouveau solde
+  /api/v1/seller/inventory/{offer_id}/movements:
+    get:
+      operationId: seller_inventory_movements_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Historique
+  /api/v1/seller/inventory/reconcile:
+    get:
+      operationId: seller_inventory_reconcile_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Écarts registre / solde
+  /api/v1/seller/offers:
+    get:
+      operationId: seller_offers_list
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Offres du vendeur
+    post:
+      operationId: seller_offers_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfferCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Offre créée
+  /api/v1/seller/offers/{offer_id}:
+    get:
+      operationId: seller_offers_retrieve
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Offre
+    patch:
+      operationId: seller_offers_partial_update
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOfferUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOfferUpdateRequest'
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Offre
+  /api/v1/seller/offers/{offer_id}/archive:
+    post:
+      operationId: seller_offers_archive_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: offer_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Offre archivée
+  /api/v1/seller/offers/export.csv:
+    get:
+      operationId: seller_offers_export.csv_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Export CSV du catalogue
+  /api/v1/seller/plan-requests:
+    post:
+      operationId: seller_plan_requests_create
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanRequestCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PlanRequestCreateRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Demande
+  /api/v1/seller/plan-requests/{request_id}/cancel:
+    post:
+      operationId: seller_plan_requests_cancel_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Demande annulée
+  /api/v1/seller/products:
+    get:
+      operationId: seller_products_retrieve
+      description: Reference products a seller can attach an offer to (approved +
+        own pending submissions).
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Produits
+    post:
+      operationId: seller_products_create
+      description: Reference products a seller can attach an offer to (approved +
+        own pending submissions).
+      tags:
+      - seller
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductSubmitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductSubmitRequest'
+        required: true
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: Référence soumise
+  /api/v1/seller/subscription:
+    get:
+      operationId: seller_subscription_retrieve
+      description: Authenticated view bound to the verified active organization.
+      tags:
+      - seller
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Plan, consommation, échéances
+  /api/v1/sellers:
+    get:
+      operationId: sellers_retrieve
+      description: Sellers visible to the buyer, with whether they serve the given
+        address and follow state.
+      tags:
+      - sellers
+      security:
+      - sessionCookie: []
+      responses:
+        '200':
+          description: Fournisseurs
+  /api/v1/sellers/{seller_id}/follow:
+    post:
+      operationId: sellers_follow_create
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: seller_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sellers
+      security:
+      - sessionCookie: []
+      responses:
+        '201':
+          description: No response body
+    delete:
+      operationId: sellers_follow_destroy
+      description: Authenticated view bound to the verified active organization.
+      parameters:
+      - in: path
+        name: seller_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - sellers
+      security:
+      - sessionCookie: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    AcceptInvitationRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 200
+        password:
+          type: string
+          writeOnly: true
+        first_name:
+          type: string
+          maxLength: 80
+        last_name:
+          type: string
+          maxLength: 80
+      required:
+      - token
+    ActiveOrgRequest:
+      type: object
+      properties:
+        organization_id:
+          type: string
+          format: uuid
+      required:
+      - organization_id
+    Address:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        label:
+          type: string
+          maxLength: 80
+        recipient_name:
+          type: string
+          maxLength: 120
+        phone:
+          type: string
+          maxLength: 16
+        governorate:
+          $ref: '#/components/schemas/GovernorateEnum'
+        city:
+          type: string
+          maxLength: 80
+        line:
+          type: string
+          maxLength: 240
+        is_default:
+          type: boolean
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - city
+      - governorate
+      - id
+      - label
+      - line
+      - phone
+      - recipient_name
+      - version
+    AddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 16
+        governorate:
+          $ref: '#/components/schemas/GovernorateEnum'
+        city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        line:
+          type: string
+          minLength: 1
+          maxLength: 240
+        is_default:
+          type: boolean
+      required:
+      - city
+      - governorate
+      - label
+      - line
+      - phone
+      - recipient_name
+    AdjustmentRequest:
+      type: object
+      properties:
+        physical_delta:
+          type: integer
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        comment:
+          type: string
+          minLength: 1
+          maxLength: 240
+        expected_version:
+          type: integer
+        client_key:
+          type: string
+          minLength: 1
+          maxLength: 64
+      required:
+      - client_key
+      - comment
+      - expected_version
+      - physical_delta
+      - reason
+    BlankEnum:
+      enum:
+      - ''
+    CartLineRequest:
+      type: object
+      properties:
+        qty:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+      required:
+      - qty
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_fr:
+          type: string
+          maxLength: 80
+        name_ar:
+          type: string
+          maxLength: 80
+        parent:
+          type: string
+          readOnly: true
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+      required:
+      - code
+      - id
+      - name_fr
+      - parent
+    CategoryRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_fr:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name_ar:
+          type: string
+          maxLength: 80
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+      required:
+      - code
+      - name_fr
+    ConfirmRequest:
+      type: object
+      properties:
+        quote_id:
+          type: string
+          format: uuid
+        cart_version:
+          type: integer
+      required:
+      - cart_version
+      - quote_id
+    DecisionEnum:
+      enum:
+      - APPROVE
+      - REJECT
+      - SUSPEND
+      - REINSTATE
+      type: string
+      description: |-
+        * `APPROVE` - APPROVE
+        * `REJECT` - REJECT
+        * `SUSPEND` - SUSPEND
+        * `REINSTATE` - REINSTATE
+    DeliveryRule:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        governorate:
+          $ref: '#/components/schemas/GovernorateEnum'
+        city:
+          type: string
+          description: normalised lower-case; blank = whole governorate
+          maxLength: 80
+        min_order_millimes:
+          type: integer
+          minimum: 0
+        fee_millimes:
+          type: integer
+          minimum: 0
+        free_threshold_millimes:
+          type: integer
+          minimum: 0
+          nullable: true
+        lead_time_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - fee_millimes
+      - governorate
+      - id
+      - is_active
+      - min_order_millimes
+      - version
+    DeliveryRuleRequest:
+      type: object
+      properties:
+        governorate:
+          $ref: '#/components/schemas/GovernorateEnum'
+        city:
+          type: string
+          description: normalised lower-case; blank = whole governorate
+          maxLength: 80
+        min_order_millimes:
+          type: integer
+          minimum: 0
+        fee_millimes:
+          type: integer
+          minimum: 0
+        free_threshold_millimes:
+          type: integer
+          minimum: 0
+          nullable: true
+        lead_time_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - fee_millimes
+      - governorate
+      - min_order_millimes
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+      required:
+      - email
+    GovernorateEnum:
+      enum:
+      - ARIANA
+      - BEJA
+      - BEN_AROUS
+      - BIZERTE
+      - GABES
+      - GAFSA
+      - JENDOUBA
+      - KAIROUAN
+      - KASSERINE
+      - KEBILI
+      - KEF
+      - MAHDIA
+      - MANOUBA
+      - MEDENINE
+      - MONASTIR
+      - NABEUL
+      - SFAX
+      - SIDI_BOUZID
+      - SILIANA
+      - SOUSSE
+      - TATAOUINE
+      - TOZEUR
+      - TUNIS
+      - ZAGHOUAN
+      type: string
+      description: |-
+        * `ARIANA` - Ariana
+        * `BEJA` - Béja
+        * `BEN_AROUS` - Ben Arous
+        * `BIZERTE` - Bizerte
+        * `GABES` - Gabès
+        * `GAFSA` - Gafsa
+        * `JENDOUBA` - Jendouba
+        * `KAIROUAN` - Kairouan
+        * `KASSERINE` - Kasserine
+        * `KEBILI` - Kébili
+        * `KEF` - Le Kef
+        * `MAHDIA` - Mahdia
+        * `MANOUBA` - La Manouba
+        * `MEDENINE` - Médenine
+        * `MONASTIR` - Monastir
+        * `NABEUL` - Nabeul
+        * `SFAX` - Sfax
+        * `SIDI_BOUZID` - Sidi Bouzid
+        * `SILIANA` - Siliana
+        * `SOUSSE` - Sousse
+        * `TATAOUINE` - Tataouine
+        * `TOZEUR` - Tozeur
+        * `TUNIS` - Tunis
+        * `ZAGHOUAN` - Zaghouan
+    IncidentKindEnum:
+      enum:
+      - MISSING
+      - LATE
+      - DAMAGED
+      - WRONG_QTY
+      type: string
+      description: |-
+        * `MISSING` - Missing
+        * `LATE` - Late
+        * `DAMAGED` - Damaged
+        * `WRONG_QTY` - Wrong Qty
+    IncidentLineRequest:
+      type: object
+      properties:
+        order_item_id:
+          type: integer
+        qty:
+          type: integer
+          minimum: 1
+      required:
+      - order_item_id
+      - qty
+    IncidentRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/IncidentKindEnum'
+        description:
+          type: string
+          minLength: 1
+          maxLength: 4000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/IncidentLineRequest'
+      required:
+      - description
+      - kind
+    Invitation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        status:
+          $ref: '#/components/schemas/InvitationStatusEnum'
+        expires_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - expires_at
+      - id
+      - role
+    InvitationStatusEnum:
+      enum:
+      - PENDING
+      - ACCEPTED
+      - REVOKED
+      type: string
+      description: |-
+        * `PENDING` - Pending
+        * `ACCEPTED` - Accepted
+        * `REVOKED` - Revoked
+    InviteRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+      required:
+      - email
+      - role
+    LanguageEnum:
+      enum:
+      - fr
+      - ar
+      type: string
+      description: |-
+        * `fr` - fr
+        * `ar` - ar
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - email
+      - password
+    Member:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+        full_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        status:
+          $ref: '#/components/schemas/MemberStatusEnum'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - email
+      - full_name
+      - id
+      - role
+    MemberStatusEnum:
+      enum:
+      - ACTIVE
+      - REVOKED
+      - SUSPENDED_BY_PLAN
+      type: string
+      description: |-
+        * `ACTIVE` - Active
+        * `REVOKED` - Revoked
+        * `SUSPENDED_BY_PLAN` - Suspended By Plan
+    MessageRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          maxLength: 4000
+      required:
+      - body
+    NetUnitEnum:
+      enum:
+      - L
+      - ML
+      - KG
+      - G
+      - UNIT
+      type: string
+      description: |-
+        * `L` - L
+        * `ML` - Ml
+        * `KG` - Kg
+        * `G` - G
+        * `UNIT` - Unit
+    OfferCreateRequest:
+      type: object
+      properties:
+        product_id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9][A-Za-z0-9\-_.]{0,63}$
+        sale_unit:
+          $ref: '#/components/schemas/SaleUnitEnum'
+        pieces_per_unit:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        min_qty:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        step_qty:
+          type: integer
+          maximum: 100000
+          minimum: 1
+        base_price_millimes:
+          type: integer
+          minimum: 1
+        tiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TierInputRequest'
+        low_stock_threshold:
+          type: integer
+          minimum: 0
+        lead_time_days:
+          type: integer
+          maximum: 60
+          minimum: 0
+        physical_qty:
+          type: integer
+          minimum: 0
+        is_published:
+          type: boolean
+      required:
+      - base_price_millimes
+      - min_qty
+      - pieces_per_unit
+      - product_id
+      - sale_unit
+      - sku
+      - step_qty
+    Organization:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/OrganizationKindEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrganizationStatusEnum'
+          readOnly: true
+        legal_name:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        phone:
+          type: string
+          readOnly: true
+        governorate:
+          allOf:
+          - $ref: '#/components/schemas/GovernorateEnum'
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        address_line:
+          type: string
+          readOnly: true
+        business_id:
+          type: string
+          readOnly: true
+          description: Matricule fiscal / RNE
+        public_reason:
+          type: string
+          readOnly: true
+          description: Motif communicable (refus/suspension)
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        opening_hours:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        pickup_enabled:
+          type: boolean
+          readOnly: true
+        pickup_address:
+          type: string
+          readOnly: true
+        pickup_lead_time_days:
+          type: integer
+          readOnly: true
+        min_order_millimes:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - address_line
+      - approved_at
+      - business_id
+      - city
+      - description
+      - display_name
+      - governorate
+      - id
+      - kind
+      - legal_name
+      - min_order_millimes
+      - opening_hours
+      - phone
+      - pickup_address
+      - pickup_enabled
+      - pickup_lead_time_days
+      - public_reason
+      - status
+      - submitted_at
+      - version
+    OrganizationKindEnum:
+      enum:
+      - RETAILER
+      - WHOLESALER
+      type: string
+      description: |-
+        * `RETAILER` - Retailer
+        * `WHOLESALER` - Wholesaler
+    OrganizationStatusEnum:
+      enum:
+      - DRAFT
+      - PENDING_REVIEW
+      - APPROVED
+      - REJECTED
+      - SUSPENDED
+      type: string
+      description: |-
+        * `DRAFT` - Draft
+        * `PENDING_REVIEW` - Pending Review
+        * `APPROVED` - Approved
+        * `REJECTED` - Rejected
+        * `SUSPENDED` - Suspended
+    OtpCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 10
+      required:
+      - code
+    PasswordResetConfirmRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 200
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - token
+    PatchedAddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+        recipient_name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 16
+        governorate:
+          $ref: '#/components/schemas/GovernorateEnum'
+        city:
+          type: string
+          minLength: 1
+          maxLength: 80
+        line:
+          type: string
+          minLength: 1
+          maxLength: 240
+        is_default:
+          type: boolean
+    PatchedCategoryRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 60
+          pattern: ^[-a-zA-Z0-9_]+$
+        name_fr:
+          type: string
+          minLength: 1
+          maxLength: 80
+        name_ar:
+          type: string
+          maxLength: 80
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_active:
+          type: boolean
+    PatchedDeliveryRuleRequest:
+      type: object
+      properties:
+        governorate:
+          $ref: '#/components/schemas/GovernorateEnum'
+        city:
+          type: string
+          description: normalised lower-case; blank = whole governorate
+          maxLength: 80
+        min_order_millimes:
+          type: integer
+          minimum: 0
+        fee_millimes:
+          type: integer
+          minimum: 0
+        free_threshold_millimes:
+          type: integer
+          minimum: 0
+          nullable: true
+        lead_time_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedOfferUpdateRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+        sale_unit:
+          $ref: '#/components/schemas/SaleUnitEnum'
+        pieces_per_unit:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        min_qty:
+          type: integer
+          minimum: 1
+        step_qty:
+          type: integer
+          minimum: 1
+        base_price_millimes:
+          type: integer
+          minimum: 1
+        tiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/TierInputRequest'
+        low_stock_threshold:
+          type: integer
+          minimum: 0
+        lead_time_days:
+          type: integer
+          maximum: 60
+          minimum: 0
+        is_published:
+          type: boolean
+    PatchedPlanRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        monthly_price_millimes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        max_published_offers:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_active_members:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        duration_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_trial:
+          type: boolean
+        is_active:
+          type: boolean
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+    PatchedProfileUpdateRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        preferred_language:
+          $ref: '#/components/schemas/LanguageEnum'
+    PatchedRegistrationUpdateRequest:
+      type: object
+      properties:
+        legal_name:
+          type: string
+          maxLength: 160
+        display_name:
+          type: string
+          maxLength: 160
+        phone:
+          type: string
+          maxLength: 30
+        governorate:
+          type: string
+          minLength: 1
+          maxLength: 16
+        city:
+          type: string
+          maxLength: 80
+        address_line:
+          type: string
+          maxLength: 240
+        business_id:
+          type: string
+          maxLength: 40
+    PatchedShopSettingsRequest:
+      type: object
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 160
+        opening_hours:
+          type: string
+          maxLength: 240
+        description:
+          type: string
+          maxLength: 2000
+        pickup_enabled:
+          type: boolean
+        pickup_address:
+          type: string
+          maxLength: 240
+        pickup_lead_time_days:
+          type: integer
+          maximum: 60
+          minimum: 0
+        min_order_millimes:
+          type: integer
+          minimum: 0
+        version:
+          type: integer
+    PaymentEventKindEnum:
+      enum:
+      - PAYMENT
+      - REFUND
+      type: string
+      description: |-
+        * `PAYMENT` - Payment
+        * `REFUND` - Refund
+    PaymentMethodEnum:
+      enum:
+      - ESPECES
+      - CHEQUE
+      - VIREMENT
+      - TRAITE
+      - AUTRE
+      type: string
+      description: |-
+        * `ESPECES` - ESPECES
+        * `CHEQUE` - CHEQUE
+        * `VIREMENT` - VIREMENT
+        * `TRAITE` - TRAITE
+        * `AUTRE` - AUTRE
+    PaymentRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PaymentEventKindEnum'
+        amount_millimes:
+          type: integer
+          minimum: 1
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        occurred_on:
+          type: string
+          format: date
+        reference:
+          type: string
+          maxLength: 80
+        version:
+          type: integer
+      required:
+      - amount_millimes
+      - kind
+      - method
+      - occurred_on
+      - version
+    Plan:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          maxLength: 60
+        monthly_price_millimes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        max_published_offers:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_active_members:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        duration_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_trial:
+          type: boolean
+        is_active:
+          type: boolean
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - code
+      - id
+      - max_active_members
+      - max_published_offers
+      - name
+    PlanRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 30
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        monthly_price_millimes:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        max_published_offers:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        max_active_members:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        duration_days:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_trial:
+          type: boolean
+        is_active:
+          type: boolean
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+      required:
+      - code
+      - max_active_members
+      - max_published_offers
+      - name
+    PlanRequestCreateRequest:
+      type: object
+      properties:
+        plan_code:
+          type: string
+          minLength: 1
+        keep_offer_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        keep_membership_ids:
+          type: array
+          items:
+            type: integer
+      required:
+      - plan_code
+    ProductSubmitRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+          maxLength: 60
+        brand:
+          type: string
+          maxLength: 80
+        name_fr:
+          type: string
+          minLength: 1
+          maxLength: 160
+        name_ar:
+          type: string
+          maxLength: 160
+        variant:
+          type: string
+          maxLength: 80
+        net_content:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          nullable: true
+        net_unit:
+          oneOf:
+          - $ref: '#/components/schemas/NetUnitEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        gtin:
+          oneOf:
+          - type: string
+            pattern: ^\d{8,14}$
+          - type: string
+            maxLength: 0
+      required:
+      - category
+      - name_fr
+    QuoteGroupMethodEnum:
+      enum:
+      - DELIVERY
+      - PICKUP
+      type: string
+      description: |-
+        * `DELIVERY` - DELIVERY
+        * `PICKUP` - PICKUP
+    QuoteGroupRequest:
+      type: object
+      properties:
+        seller_id:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/QuoteGroupMethodEnum'
+        address_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - method
+      - seller_id
+    QuoteRequestRequest:
+      type: object
+      properties:
+        groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteGroupRequest'
+      required:
+      - groups
+    ReasonEnum:
+      enum:
+      - ADJUSTMENT
+      - STORE_SALE
+      - RECEIPT
+      type: string
+      description: |-
+        * `ADJUSTMENT` - ADJUSTMENT
+        * `STORE_SALE` - STORE_SALE
+        * `RECEIPT` - RECEIPT
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 10
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 80
+        kind:
+          $ref: '#/components/schemas/OrganizationKindEnum'
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: fr
+      required:
+      - email
+      - first_name
+      - kind
+      - last_name
+      - password
+    ReturnRequest:
+      type: object
+      properties:
+        order_item_id:
+          type: integer
+        qty_received:
+          type: integer
+          minimum: 1
+        qty_resaleable:
+          type: integer
+          minimum: 0
+        client_key:
+          type: string
+          minLength: 1
+          maxLength: 64
+        comment:
+          type: string
+          maxLength: 240
+        incident_id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - client_key
+      - order_item_id
+      - qty_received
+      - qty_resaleable
+    ReviewRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/DecisionEnum'
+        public_reason:
+          type: string
+          maxLength: 2000
+        internal_note:
+          type: string
+          maxLength: 4000
+      required:
+      - decision
+    RoleEnum:
+      enum:
+      - OWNER
+      - BUYER
+      - SALES
+      - WAREHOUSE
+      type: string
+      description: |-
+        * `OWNER` - Owner
+        * `BUYER` - Buyer
+        * `SALES` - Sales
+        * `WAREHOUSE` - Warehouse
+    SaleUnitEnum:
+      enum:
+      - UNIT
+      - PACK
+      - CARTON
+      - BAG
+      - CRATE
+      type: string
+      description: |-
+        * `UNIT` - Unit
+        * `PACK` - Pack
+        * `CARTON` - Carton
+        * `BAG` - Bag
+        * `CRATE` - Crate
+    TierInputRequest:
+      type: object
+      properties:
+        min_qty:
+          type: integer
+          minimum: 2
+        unit_price_millimes:
+          type: integer
+          minimum: 1
+      required:
+      - min_qty
+      - unit_price_millimes
+    TokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - token
+    TransitionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          minLength: 1
+          maxLength: 40
+        version:
+          type: integer
+        reason:
+          type: string
+          maxLength: 2000
+        delivered_on:
+          type: string
+          format: date
+      required:
+      - action
+      - version
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sessionid
+      description: 'Session Django HttpOnly. Mutations : en-têtes X-CSRFToken et X-Organization-Id.'

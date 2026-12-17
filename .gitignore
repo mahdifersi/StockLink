@@ -1,0 +1,22 @@
+# Local tooling and data (never committed)
+.localdb/
+.tools/
+**/.venv/
+__pycache__/
+*.pyc
+backend/media/
+backend/private_media/
+backend/staticfiles/
+frontend/node_modules/
+frontend/dist/
+tests/e2e/node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+.env
+*.log
+backups/
+tests/e2e/demo-accounts.json
+tests/e2e/last-run.log
+.ruff_cache/
+.pytest_cache/
+*.tsbuildinfo
