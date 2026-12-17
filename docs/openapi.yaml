@@ -3393,14 +3393,14 @@ components:
       - groups
     ReasonEnum:
       enum:
-      - ADJUSTMENT
-      - STORE_SALE
       - RECEIPT
+      - STORE_SALE
+      - ADJUSTMENT
       type: string
       description: |-
-        * `ADJUSTMENT` - ADJUSTMENT
-        * `STORE_SALE` - STORE_SALE
         * `RECEIPT` - RECEIPT
+        * `STORE_SALE` - STORE_SALE
+        * `ADJUSTMENT` - ADJUSTMENT
     RegisterRequest:
       type: object
       properties:

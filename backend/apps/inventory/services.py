@@ -88,11 +88,12 @@ def apply_movement(
     return movement, True
 
 
-MANUAL_REASONS = {
+# Tuple, not set: its order feeds API choices and must be stable (deterministic OpenAPI schema).
+MANUAL_REASONS = (
     StockMovement.Reason.RECEIPT,
     StockMovement.Reason.STORE_SALE,
     StockMovement.Reason.ADJUSTMENT,
-}
+)
 
 
 @transaction.atomic
